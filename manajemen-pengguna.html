@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Pengguna - SIP-KESMAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      text-align: center;
+      padding: 20px 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-logo {
+      width: 66px;
+      height: 66px;
+      background: #ffffff;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sidebar-logo svg { width: 100%; height: 100%; display: block; }
+    .sidebar-brand h2 { font-size: 18px; font-weight: 700; }
+    .sidebar-brand p { font-size: 10px; color: #a7f3d0; line-height: 1.4; margin-top: 3px; }
+
+    .nav-menu { padding: 14px 10px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 13px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      transition: 0.2s;
+    }
+    .nav-item i { width: 18px; text-align: center; }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .nav-item.active {
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .nav-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6ee7b7;
+      padding: 14px 14px 6px;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      text-align: center;
+      padding: 16px 12px;
+      font-style: italic;
+      font-size: 11px;
+      color: #a7f3d0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* MAIN */
+    .main-content { flex: 1; margin-left: 240px; display: flex; flex-direction: column; min-width: 0; }
+
+    /* TOPBAR */
+    .topbar {
+      min-height: 70px;
+      background: linear-gradient(100deg, #ffffff 45%, #d1fae5 78%, #047857 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      gap: 12px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .brand-info { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      padding: 2px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(6, 78, 59, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo svg { width: 100%; height: 100%; display: block; }
+    .brand-text strong { display: block; font-size: 15px; color: #064e3b; line-height: 1.2; }
+    .brand-text span { display: block; font-size: 10.5px; color: #475569; }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; color: #ffffff; }
+    .user-profile { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #d1fae5; color: #064e3b;
+      display: flex; align-items: center; justify-content: center; font-weight: 700;
+    }
+    .user-meta strong { display: block; font-size: 12.5px; line-height: 1.2; }
+    .user-meta span { font-size: 10.5px; color: #d1fae5; }
+
+    .btn-logout {
+      background: #065f46;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff; padding: 7px 12px; border-radius: 8px;
+      font-size: 12px; cursor: pointer;
+    }
+    .btn-logout:hover { background: #ef4444; border-color: transparent; }
+
+    /* CONTENT */
+    .content-wrapper { padding: 20px 24px 36px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    .page-title { display: flex; align-items: center; gap: 12px; }
+    .page-title-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: #d1fae5; color: #065f46;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .page-title h1 { font-size: 22px; font-weight: 700; line-height: 1.2; }
+    .page-title p { font-size: 12.5px; color: #64748b; }
+
+    .breadcrumb {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    /* 4 STAT CARDS (BISA DIKLIK) */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat-card {
+      background: #ffffff;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      width: 100%;
+      transition: 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(6, 78, 59, 0.12); }
+    .stat-card.active-stat { border-color: #10b981; background: #f0fdf4; }
+    .stat-top { display: flex; align-items: center; gap: 12px; }
+    .stat-icon {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .icon-green { background: #a7f3d0; color: #065f46; }
+    .icon-blue { background: #bae6fd; color: #0369a1; }
+    .icon-purple { background: #ddd6fe; color: #6d28d9; }
+    .icon-teal { background: #99f6e4; color: #0f766e; }
+    .stat-info span { display: block; font-size: 11.5px; color: #475569; }
+    .stat-info strong { font-size: 22px; font-weight: 700; }
+    .stat-hint { margin-top: 6px; font-size: 10.5px; color: #059669; font-weight: 500; }
+
+    /* PANEL */
+    .panel-card {
+      background: #ffffff; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+    .table-header {
+      background: #065f46; color: #ffffff; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .table-header h3 { font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .table-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-box {
+      background: #ffffff; border-radius: 8px; padding: 6px 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .search-box i { color: #64748b; font-size: 13px; }
+    .search-box input { border: none; outline: none; font-size: 12.5px; width: 170px; }
+
+    .filter-select {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.4);
+      background: #047857; color: #fff; font-size: 12.5px; outline: none; cursor: pointer;
+    }
+    .btn-pdf {
+      background: #0284c7; color: #fff; border: none; padding: 7px 13px;
+      border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-add {
+      background: #10b981; color: #fff; border: none; padding: 7px 14px;
+      border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-add:hover { background: #059669; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead { background: #d1fae5; color: #064e3b; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .badge-role {
+      padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+      background: #e0f2fe; color: #0369a1;
+    }
+    .role-admin { background: #fef3c7; color: #b45309; }
+
+    .badge-status {
+      padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+      background: #d1fae5; color: #065f46;
+    }
+    .status-off { background: #fee2e2; color: #b91c1c; }
+
+    .btn-act {
+      border: none; padding: 5px 8px; border-radius: 6px; color: #fff;
+      font-size: 11px; cursor: pointer; margin-right: 3px;
+    }
+    .btn-toggle { background: #0284c7; }
+    .btn-edit { background: #f59e0b; }
+    .btn-del { background: #ef4444; }
+    .btn-del:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* MODAL */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      align-items: center; justify-content: center; z-index: 200; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 460px; border-radius: 16px;
+      padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); max-height: 88vh; overflow-y: auto;
+    }
+    .modal-box h3 { margin-bottom: 12px; color: #064e3b; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 3px; color: #334155; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;
+    }
+    .detail-item { padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .btn-cancel { background: #e2e8f0; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #064e3b; color: #fff;
+      padding: 12px 17px; border-radius: 9px; font-size: 12px; display: none; z-index: 400;
+    }
+
+    /* PRINT PDF DAFTAR PENGGUNA */
+    #printUsersReport { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body.print-users * { visibility: hidden !important; }
+      body.print-users #printUsersReport,
+      body.print-users #printUsersReport * { visibility: visible !important; }
+      body.print-users #printUsersReport {
+        display: block !important; position: absolute; left: 0; top: 0; width: 100%;
+      }
+      body.print-users #printUsersReport h2 { text-align: center; font-size: 17px; margin-bottom: 4px; }
+      body.print-users #printUsersReport p { text-align: center; font-size: 10px; margin-bottom: 12px; }
+      body.print-users #printUsersReport table { width: 100%; font-size: 10px; border-collapse: collapse; }
+      body.print-users #printUsersReport th,
+      body.print-users #printUsersReport td { border: 1px solid #666; padding: 6px 8px; color: #000; }
+      body.print-users #printUsersReport thead { background: #e5e7eb !important; }
+    }
+
+    @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 760px) {
+      .sidebar { position: static; width: 100%; height: auto; }
+      body { flex-direction: column; }
+      .main-content { margin-left: 0; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+          <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+          <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+          <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>SIP-KESMAS</h2>
+      <p>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</p>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a href="data-masyarakat.html" class="nav-item"><i class="fa-solid fa-users"></i> Data Masyarakat</a>
+      <a href="data-balita.html" class="nav-item"><i class="fa-solid fa-baby"></i> Data Balita</a>
+      <a href="data-ibu-hamil.html" class="nav-item"><i class="fa-solid fa-person-pregnant"></i> Data Ibu Hamil</a>
+      <a href="data-lansia.html" class="nav-item"><i class="fa-solid fa-person-cane"></i> Data Lansia</a>
+      <a href="data-penyakit.html" class="nav-item"><i class="fa-solid fa-circle-plus"></i> Data Penyakit</a>
+      <a href="kegiatan-kesehatan.html" class="nav-item"><i class="fa-solid fa-notes-medical"></i> Kegiatan Kesehatan</a>
+      <a href="edukasi-kesehatan.html" class="nav-item"><i class="fa-solid fa-book-medical"></i> Edukasi Kesehatan</a>
+      <a href="statistik-kesehatan.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Statistik Kesehatan</a>
+      <a href="laporan.html" class="nav-item"><i class="fa-solid fa-file-lines"></i> Laporan</a>
+
+      <div class="nav-label">Pengaturan</div>
+      <a href="manajemen-pengguna.html" class="nav-item active"><i class="fa-solid fa-user-gear"></i> Manajemen Pengguna</a>
+      <a href="pengaturan-sistem.html" class="nav-item"><i class="fa-solid fa-gear"></i> Pengaturan Sistem</a>
+    </nav>
+
+    <div class="sidebar-footer">"Sehat Bersama,<br>Masyarakat Sejahtera"</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-info">
+          <div class="brand-logo">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+              <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+              <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+              <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <strong>SIP-KESMAS</strong>
+            <span>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar">AF</div>
+          <div class="user-meta">
+            <strong id="displayUserName">Arifatul Fuaida</strong>
+            <span>Administrator</span>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+      </div>
+    </header>
+
+    <div class="content-wrapper">
+      <div class="page-header">
+        <div class="page-title">
+          <div class="page-title-icon"><i class="fa-solid fa-user-gear"></i></div>
+          <div>
+            <h1>Manajemen Pengguna</h1>
+            <p>Kelola akun admin, bidan desa, dan kader Posyandu SIP-KESMAS</p>
+          </div>
+        </div>
+        <div class="breadcrumb"><i class="fa-solid fa-house"></i> &gt; Manajemen Pengguna</div>
+      </div>
+
+      <!-- 4 STAT CARDS (BISA DIKLIK) -->
+      <div class="stats-grid">
+        <button type="button" class="stat-card active-stat" id="statCardTotal" onclick="handleStatClick('total')">
+          <div class="stat-top">
+            <div class="stat-icon icon-green"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-info"><span>Total Pengguna</span><strong id="statUsers">0</strong></div>
+          </div>
+          <div class="stat-hint">Klik untuk lihat akses &amp; semua akun</div>
+        </button>
+
+        <button type="button" class="stat-card" id="statCardAdmin" onclick="handleStatClick('admin')">
+          <div class="stat-top">
+            <div class="stat-icon icon-purple"><i class="fa-solid fa-user-shield"></i></div>
+            <div class="stat-info"><span>Admin</span><strong id="statAdmin">0</strong></div>
+          </div>
+          <div class="stat-hint">Klik untuk lihat daftar Admin</div>
+        </button>
+
+        <button type="button" class="stat-card" id="statCardKader" onclick="handleStatClick('kader')">
+          <div class="stat-top">
+            <div class="stat-icon icon-blue"><i class="fa-solid fa-user-nurse"></i></div>
+            <div class="stat-info"><span>Kader / Bidan</span><strong id="statKader">0</strong></div>
+          </div>
+          <div class="stat-hint">Klik untuk lihat Bidan &amp; Kader</div>
+        </button>
+
+        <button type="button" class="stat-card" id="statCardActive" onclick="handleStatClick('aktif')">
+          <div class="stat-top">
+            <div class="stat-icon icon-teal"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-info"><span>Aktif</span><strong id="statActive">0</strong></div>
+          </div>
+          <div class="stat-hint">Klik untuk lihat status aktif/nonaktif</div>
+        </button>
+      </div>
+
+      <!-- TABLE -->
+      <div class="panel-card">
+        <div class="table-header">
+          <h3><i class="fa-solid fa-address-book"></i> Daftar Pengguna Sistem</h3>
+          <div class="table-tools">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="searchInput" placeholder="Cari nama / username / wilayah..." oninput="renderUsers()">
+            </div>
+            <select class="filter-select" id="roleFilter" onchange="renderUsers()">
+              <option value="Semua">Semua Role</option>
+              <option value="Admin">Admin</option>
+              <option value="Bidan Desa">Bidan Desa</option>
+              <option value="Kader Posyandu">Kader Posyandu</option>
+            </select>
+            <select class="filter-select" id="statusFilter" onchange="renderUsers()">
+              <option value="Semua">Semua Status</option>
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+            <button type="button" class="btn-pdf" onclick="cetakPDFPengguna()"><i class="fa-solid fa-file-pdf"></i> Cetak PDF</button>
+            <button type="button" class="btn-add" onclick="openUserModal()"><i class="fa-solid fa-plus"></i> Tambah Pengguna</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Lengkap</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Wilayah Tugas</th>
+                <th>Status</th>
+                <th>Terakhir Login</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="userBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT USER -->
+  <div class="modal-bg" id="userModal">
+    <div class="modal-box">
+      <h3 id="userModalTitle">Tambah Pengguna</h3>
+      <form id="userForm">
+        <input type="hidden" id="editUserId" value="">
+        <div class="form-group">
+          <label for="uName">Nama Lengkap</label>
+          <input type="text" id="uName" required placeholder="Contoh: Siti Nurhaliza">
+        </div>
+        <div class="form-group">
+          <label for="uUsername">Username</label>
+          <input type="text" id="uUsername" required placeholder="Contoh: sitinur">
+        </div>
+        <div class="form-group">
+          <label for="uPassword">Password</label>
+          <input type="password" id="uPassword" placeholder="Masukkan password (kosongkan saat edit jika tidak diubah)">
+        </div>
+        <div class="form-group">
+          <label for="uRole">Role</label>
+          <select id="uRole">
+            <option value="Admin">Admin</option>
+            <option value="Bidan Desa">Bidan Desa</option>
+            <option value="Kader Posyandu">Kader Posyandu</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="uArea">Wilayah Tugas</label>
+          <select id="uArea">
+            <option value="Semua Dusun">Semua Kecamatan</option>
+            <option value="">Semua Kecamatan</option>
+  <option value="Ciawigebang">Ciawigebang</option>
+  <option value="Cibeureum">Cibeureum</option>
+  <option value="Cibingbin">Cibingbin</option>
+  <option value="Cidahu">Cidahu</option>
+  <option value="Cigandamekar">Cigandamekar</option>
+  <option value="Cigugur">Cigugur</option>
+  <option value="Cilebak">Cilebak</option>
+  <option value="Cilimus">Cilimus</option>
+  <option value="Cimahi">Cimahi</option>
+  <option value="Ciniru">Ciniru</option>
+  <option value="Cipicung">Cipicung</option>
+  <option value="Ciwaru">Ciwaru</option>
+  <option value="Darma">Darma</option>
+  <option value="Garawangi">Garawangi</option>
+  <option value="Hantara">Hantara</option>
+  <option value="Jalaksana">Jalaksana</option>
+  <option value="Japara">Japara</option>
+  <option value="Kadugede">Kadugede</option>
+  <option value="Kalimanggis">Kalimanggis</option>
+  <option value="Karangkancana">Karangkancana</option>
+  <option value="Kramatmulya">Kramatmulya</option>
+  <option value="Kuningan">Kuningan</option>
+  <option value="Lebakwangi">Lebakwangi</option>
+  <option value="Luragung">Luragung</option>
+  <option value="Maleber">Maleber</option>
+  <option value="Mandirancan">Mandirancan</option>
+  <option value="Nusaherang">Nusaherang</option>
+  <option value="Pancalang">Pancalang</option>
+  <option value="Pasawahan">Pasawahan</option>
+  <option value="Selajambe">Selajambe</option>
+  <option value="Sindangagung">Sindangagung</option>
+  <option value="Subang">Subang</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeUserModal()">Batal</button>
+          <button type="submit" class="btn-add">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL STAT -->
+  <div class="modal-bg" id="statDetailModal">
+    <div class="modal-box">
+      <h3 id="statDetailTitle">Detail Pengguna</h3>
+      <div id="statDetailBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeStatDetailModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printUsersReport"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if (sessionStorage.getItem('sipkesmas_auth') !== 'true') {
+      window.location.href = 'index.html';
+    } else {
+      const user = sessionStorage.getItem('sipkesmas_user');
+      if (user) {
+        document.getElementById('displayUserName').textContent = user;
+        document.getElementById('userAvatar').textContent =
+          user.trim().split(/\s+/).map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      }
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = 'index.html';
+    }
+
+    const USER_KEY = 'sipkesmas_users_v2';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+    }
+
+    function escapeHTML(val) {
+      return String(val ?? '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
+    function nowLoginLabel() {
+      const dt = new Date();
+      const tgl = dt.toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+      const jam = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      return `${tgl}, ${jam} WIB`;
+    }
+
+    const defaultUsers = [
+      {
+        id: 1, name: 'Arifatul Fuaida', username: 'arifatul', password: '••••••',
+        role: 'Admin', area: 'Semua Dusun', active: true, locked: true,
+        lastLogin: 'Kamis, 24 Desember 2026, 22:15 WIB'
+      },
+      {
+        id: 2, name: 'Bd. Ratna Dewi', username: 'ratnabidan', password: '••••••',
+        role: 'Bidan Desa', area: 'Semua Dusun', active: true, locked: false,
+        lastLogin: 'Kamis, 24 Desember 2026, 14:40 WIB'
+      },
+      {
+        id: 3, name: 'Siti Nurhaliza', username: 'sitinur', password: '••••••',
+        role: 'Kader Posyandu', area: 'Dusun 1', active: true, locked: false,
+        lastLogin: 'Rabu, 23 Desember 2026, 09:20 WIB'
+      },
+      {
+        id: 4, name: 'Nining Kurniasih', username: 'niningkader', password: '••••••',
+        role: 'Kader Posyandu', area: 'Dusun 2', active: false, locked: false,
+        lastLogin: 'Senin, 21 Desember 2026, 16:05 WIB'
+      }
+    ];
+
+    function loadUsers() {
+      const saved = localStorage.getItem(USER_KEY);
+      if (!saved) {
+        localStorage.setItem(USER_KEY, JSON.stringify(defaultUsers));
+        return [...defaultUsers];
+      }
+      try {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [...defaultUsers];
+      } catch {
+        return [...defaultUsers];
+      }
+    }
+
+    let users = loadUsers();
+
+    function saveUsers() {
+      localStorage.setItem(USER_KEY, JSON.stringify(users));
+    }
+
+    function updateStats() {
+      document.getElementById('statUsers').textContent = users.length;
+      document.getElementById('statAdmin').textContent = users.filter(u => u.role === 'Admin').length;
+      document.getElementById('statKader').textContent = users.filter(u => u.role !== 'Admin').length;
+      document.getElementById('statActive').textContent = users.filter(u => u.active).length;
+    }
+
+    function handleStatClick(mode) {
+      document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active-stat'));
+      const roleSelect = document.getElementById('roleFilter');
+      const statusSelect = document.getElementById('statusFilter');
+
+      if (mode === 'total') {
+        document.getElementById('statCardTotal').classList.add('active-stat');
+        roleSelect.value = 'Semua';
+        statusSelect.value = 'Semua';
+        openStatModal('Total Pengguna & Akses Fitur',
+          users.map(u => `<div class="detail-item"><strong>${escapeHTML(u.name)}</strong> (${escapeHTML(u.role)} • ${escapeHTML(u.area)}) — ${u.active ? 'Aktif' : 'Nonaktif'}</div>`).join('')
+        );
+      } else if (mode === 'admin') {
+        document.getElementById('statCardAdmin').classList.add('active-stat');
+        roleSelect.value = 'Admin';
+        statusSelect.value = 'Semua';
+        const admins = users.filter(u => u.role === 'Admin');
+        openStatModal('Daftar Admin Sistem',
+          admins.map(u => `<div class="detail-item"><strong>${escapeHTML(u.name)}</strong> (@${escapeHTML(u.username)}) • Login: ${escapeHTML(u.lastLogin)}</div>`).join('')
+        );
+      } else if (mode === 'kader') {
+        document.getElementById('statCardKader').classList.add('active-stat');
+        roleSelect.value = 'Bidan Desa';
+        statusSelect.value = 'Semua';
+        const nakes = users.filter(u => u.role !== 'Admin');
+        openStatModal('Daftar Bidan & Kader Posyandu',
+          nakes.map(u => `<div class="detail-item"><strong>${escapeHTML(u.name)}</strong> — <em>${escapeHTML(u.role)}</em> (${escapeHTML(u.area)})</div>`).join('')
+        );
+      } else if (mode === 'aktif') {
+        document.getElementById('statCardActive').classList.add('active-stat');
+        statusSelect.value = 'Aktif';
+        openStatModal('Status Pengguna (Aktif & Nonaktif)',
+          users.map(u => `<div class="detail-item"><strong>${escapeHTML(u.name)}</strong>: <span style="color:${u.active ? '#059669' : '#b91c1c'};font-weight:600;">${u.active ? 'AKTIF' : 'NONAKTIF'}</span><br><small>Terakhir login: ${escapeHTML(u.lastLogin)}</small></div>`).join('')
+        );
+      }
+
+      renderUsers();
+    }
+
+    function openStatModal(title, html) {
+      document.getElementById('statDetailTitle').textContent = title;
+      document.getElementById('statDetailBody').innerHTML = html || '<div class="detail-item">Tidak ada data.</div>';
+      document.getElementById('statDetailModal').style.display = 'flex';
+    }
+
+    function closeStatDetailModal() {
+      document.getElementById('statDetailModal').style.display = 'none';
+    }
+
+    function renderUsers() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const r = document.getElementById('roleFilter').value;
+      const s = document.getElementById('statusFilter').value;
+      const body = document.getElementById('userBody');
+
+      updateStats();
+
+      const filtered = users.filter(u => {
+        const matchQ = !q ||
+          u.name.toLowerCase().includes(q) ||
+          (u.username || '').toLowerCase().includes(q) ||
+          u.area.toLowerCase().includes(q);
+        const matchR = r === 'Semua' || u.role === r;
+        const stText = u.active ? 'Aktif' : 'Nonaktif';
+        const matchS = s === 'Semua' || stText === s;
+        return matchQ && matchR && matchS;
+      });
+
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:18px;">Tidak ada pengguna yang cocok.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map((u, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHTML(u.name)}</strong></td>
+          <td>${escapeHTML(u.username || '-')}</td>
+          <td><span class="badge-role ${u.role === 'Admin' ? 'role-admin' : ''}">${escapeHTML(u.role)}</span></td>
+          <td>${escapeHTML(u.area)}</td>
+          <td><span class="badge-status ${u.active ? '' : 'status-off'}">${u.active ? 'Aktif' : 'Nonaktif'}</span></td>
+          <td>${escapeHTML(u.lastLogin || '-')}</td>
+          <td>
+            <button type="button" class="btn-act btn-toggle" onclick="toggleUser(${u.id})"><i class="fa-solid fa-rotate"></i> ${u.active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+            <button type="button" class="btn-act btn-edit" onclick="openUserModal(${u.id})"><i class="fa-solid fa-pen"></i> Edit</button>
+            <button type="button" class="btn-act btn-del" ${u.locked ? 'disabled' : ''} onclick="deleteUser(${u.id})"><i class="fa-solid fa-trash"></i> Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openUserModal(id = null) {
+      document.getElementById('userForm').reset();
+      document.getElementById('editUserId').value = '';
+      document.getElementById('userModalTitle').textContent = 'Tambah Pengguna';
+      document.getElementById('uPassword').required = true;
+
+      if (id !== null) {
+        const target = users.find(u => u.id === id);
+        if (target) {
+          document.getElementById('editUserId').value = target.id;
+          document.getElementById('userModalTitle').textContent = 'Edit Pengguna';
+          document.getElementById('uName').value = target.name;
+          document.getElementById('uUsername').value = target.username || '';
+          document.getElementById('uPassword').required = false;
+          document.getElementById('uRole').value = target.role;
+          document.getElementById('uArea').value = target.area;
+        }
+      }
+      document.getElementById('userModal').style.display = 'flex';
+    }
+
+    function closeUserModal() {
+      document.getElementById('userModal').style.display = 'none';
+    }
+
+    document.getElementById('userForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editUserId').value;
+      const name = document.getElementById('uName').value.trim();
+      const username = document.getElementById('uUsername').value.trim();
+      const password = document.getElementById('uPassword').value;
+      const role = document.getElementById('uRole').value;
+      const area = document.getElementById('uArea').value;
+
+      if (!editId) {
+        users.push({
+          id: Date.now(),
+          name,
+          username,
+          password: password || '••••••',
+          role,
+          area,
+          active: true,
+          locked: false,
+          lastLogin: nowLoginLabel()
+        });
+        showToast('Pengguna baru berhasil ditambahkan.');
+      } else {
+        users = users.map(u => {
+          if (String(u.id) !== String(editId)) return u;
+          return {
+            ...u,
+            name,
+            username,
+            password: password ? password : u.password,
+            role: u.locked ? 'Admin' : role,
+            area
+          };
+        });
+        showToast('Data pengguna berhasil diperbarui.');
+      }
+
+      saveUsers();
+      closeUserModal();
+      renderUsers();
+    });
+
+    function toggleUser(id) {
+      users = users.map(u => u.id === id ? { ...u, active: !u.active, lastLogin: nowLoginLabel() } : u);
+      saveUsers();
+      renderUsers();
+      showToast('Status pengguna diperbarui.');
+    }
+
+    function deleteUser(id) {
+      const target = users.find(u => u.id === id);
+      if (!target || target.locked) return;
+      if (!confirm(`Hapus pengguna ${target.name}?`)) return;
+      users = users.filter(u => u.id !== id);
+      saveUsers();
+      renderUsers();
+      showToast('Pengguna berhasil dihapus.');
+    }
+
+    function cetakPDFPengguna() {
+      const tanggal = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      document.getElementById('printUsersReport').innerHTML = `
+        <h2>DAFTAR PENGGUNA SISTEM - SIP-KESMAS</h2>
+        <p>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat | Dicetak: ${escapeHTML(tanggal)}</p>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Lengkap</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Wilayah Tugas</th>
+              <th>Status</th>
+              <th>Terakhir Login</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${users.map((u, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${escapeHTML(u.name)}</td>
+                <td>${escapeHTML(u.username || '-')}</td>
+                <td>${escapeHTML(u.role)}</td>
+                <td>${escapeHTML(u.area)}</td>
+                <td>${u.active ? 'Aktif' : 'Nonaktif'}</td>
+                <td>${escapeHTML(u.lastLogin || '-')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.body.classList.add('print-users');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-users'), 300);
+    }
+
+    renderUsers();
+  </script>
+</body>
+</html>

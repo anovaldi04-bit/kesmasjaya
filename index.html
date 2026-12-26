@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login SIP-KESMAS | UNISA Kuningan</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#065f46">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SIP-KESMAS">
+  <link rel="apple-touch-icon" href="./logo-kesmas.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --navy: #0b4a63;
+    --green: #079b78;
+    --mint: #39d6a0;
+    --white: #ffffff;
+}
+
+html {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+    background:
+        linear-gradient(105deg,
+        rgba(3, 42, 48, .91) 0%,
+        rgba(5, 57, 74, .78) 48%,
+        rgba(221, 244, 249, .42) 100%),
+        url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1920&q=85')
+        center center / cover no-repeat;
+    color: #ffffff;
+}
+
+/* Latar dekorasi bawah */
+.wave-bottom {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 105px;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Tata letak utama */
+.container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    max-width: 1600px;
+    margin: auto;
+    padding: 32px 4.2% 60px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(350px, .85fr);
+    align-items: center;
+    gap: clamp(25px, 5vw, 75px);
+}
+
+/* PANEL KIRI */
+.left-panel {
+    width: 100%;
+    min-width: 0;
+}
+
+.brand-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: clamp(22px, 4vh, 45px);
+}
+
+.logo-circle {
+    width: clamp(62px, 6vw, 90px);
+    height: clamp(62px, 6vw, 90px);
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.18);
+}
+
+.logo-circle img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.brand-text h1 {
+    font-size: clamp(25px, 2.7vw, 38px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: .4px;
+}
+
+.brand-text p {
+    margin-top: 7px;
+    font-size: clamp(11px, 1.1vw, 15px);
+    line-height: 1.55;
+    color: #e3f8f3;
+}
+
+.accent-line {
+    width: 75px;
+    height: 4px;
+    border-radius: 5px;
+    background: var(--mint);
+    margin-bottom: 20px;
+}
+
+.hero-title {
+    font-size: clamp(27px, 3vw, 43px);
+    line-height: 1.27;
+    font-weight: 800;
+    margin-bottom: 17px;
+    letter-spacing: -.6px;
+}
+
+.hero-title span {
+    color: #39e1a5;
+}
+
+.hero-desc {
+    max-width: 520px;
+    font-size: clamp(12px, 1.2vw, 16px);
+    line-height: 1.7;
+    color: #e5f5f5;
+    margin-bottom: clamp(20px, 3vh, 32px);
+}
+
+/* Kartu fitur */
+.features-grid {
+    width: 100%;
+    max-width: 570px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.feature-card {
+    min-width: 0;
+    min-height: 105px;
+    padding: 16px 7px;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.13);
+    border-radius: 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    backdrop-filter: blur(8px);
+    transition: .2s ease;
+}
+
+.feature-card:hover {
+    background: rgba(255,255,255,.24);
+    transform: translateY(-3px);
+}
+
+.feature-card i {
+    font-size: clamp(20px, 2.1vw, 28px);
+    color: #ffffff;
+}
+
+.feature-card span {
+    font-size: clamp(10px, .95vw, 13px);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+/* PANEL LOGIN */
+.right-panel {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 0;
+}
+
+/* Slogan tidak lagi mengambang di atas kartu */
+.top-motto {
+    width: 100%;
+    max-width: 465px;
+    text-align: right;
+    color: #075746;
+    font-size: clamp(12px, 1.15vw, 16px);
+    line-height: 1.35;
+    font-weight: 600;
+    font-style: italic;
+    margin-bottom: 12px;
+    padding-right: 5px;
+}
+
+.top-motto::after {
+    content: "";
+    display: block;
+    width: 85px;
+    height: 3px;
+    border-radius: 3px;
+    background: #16b98b;
+    margin: 7px 0 0 auto;
+}
+
+/* Kotak login */
+.login-card {
+    width: 100%;
+    max-width: 465px;
+    background: rgba(255,255,255,.97);
+    color: #122b35;
+    border-radius: 22px;
+    padding: clamp(22px, 3vh, 36px) clamp(22px, 2.8vw, 36px) 20px;
+    box-shadow: 0 20px 55px rgba(0,32,43,.24);
+    text-align: center;
+}
+
+.card-logo {
+    width: clamp(65px, 6vw, 88px);
+    height: clamp(65px, 6vw, 88px);
+    margin: 0 auto 7px;
+}
+
+.card-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.login-card h2 {
+    font-size: clamp(24px, 2.3vw, 32px);
+    line-height: 1.2;
+    font-weight: 800;
+    color: #073f50;
+}
+
+.card-subtitle {
+    margin-top: 7px;
+    font-size: clamp(10px, 1vw, 13px);
+    line-height: 1.55;
+    color: #475569;
+}
+
+.heartbeat-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #078e75;
+    margin: 17px 0;
+}
+
+.heartbeat-divider::before,
+.heartbeat-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #d4e1e5;
+}
+
+.heartbeat-divider i {
+    font-size: 22px;
+}
+
+.form-heading {
+    font-size: clamp(17px, 1.7vw, 22px);
+    font-weight: 700;
+    color: #111827;
+}
+
+.form-sub {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 4px;
+    margin-bottom: 17px;
+}
+
+.error-msg {
+    display: none;
+    padding: 9px 11px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    border-radius: 8px;
+    font-size: 12px;
+    text-align: left;
+    margin-bottom: 12px;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 12px;
+}
+
+.input-group .left-icon {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    transform: translateY(-50%);
+    color: #164653;
+    font-size: 14px;
+}
+
+.input-group input {
+    display: block;
+    width: 100%;
+    height: 48px;
+    border: 1px solid #d1dce0;
+    border-radius: 10px;
+    outline: none;
+    background: #ffffff;
+    padding: 0 43px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #172c35;
+    transition: .2s;
+}
+
+.input-group input:focus {
+    border-color: #079b78;
+    box-shadow: 0 0 0 3px rgba(7,155,120,.12);
+}
+
+.input-group input::placeholder {
+    color: #94a3b8;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    color: #64748b;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.form-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 4px 0 17px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.remember-me input {
+    accent-color: #079b78;
+}
+
+.forgot-link {
+    color: #078e75;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+.btn-login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(100deg, #078b70, #20c58b);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 7px 18px rgba(7,155,120,.2);
+    transition: .2s;
+}
+
+.btn-login:hover {
+    filter: brightness(1.05);
+}
+
+.btn-login:active {
+    transform: scale(.99);
+}
+
+.card-footer {
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid #e2e8f0;
+    color: #718096;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.bottom-location {
+    position: fixed;
+    z-index: 3;
+    left: 4.2%;
+    bottom: 19px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.bottom-location i {
+    font-size: 17px;
+}
+
+/* Laptop dengan tinggi layar terbatas */
+@media (max-height: 800px) and (min-width: 761px) {
+    .container {
+        padding-top: 12px;
+        padding-bottom: 43px;
+        gap: 30px;
+    }
+
+    .brand-header {
+        margin-bottom: 20px;
+    }
+
+    .hero-title {
+        font-size: clamp(25px, 2.7vw, 35px);
+        margin-bottom: 11px;
+    }
+
+    .hero-desc {
+        margin-bottom: 19px;
+        line-height: 1.55;
+    }
+
+    .feature-card {
+        min-height: 88px;
+        padding: 10px 5px;
+        gap: 7px;
+    }
+
+    .top-motto {
+        margin-bottom: 7px;
+    }
+
+    .login-card {
+        padding-top: 20px;
+        padding-bottom: 14px;
+    }
+
+    .card-logo {
+        width: 62px;
+        height: 62px;
+    }
+
+    .heartbeat-divider {
+        margin: 11px 0;
+    }
+
+    .form-sub {
+        margin-bottom: 12px;
+    }
+
+    .input-group {
+        margin-bottom: 9px;
+    }
+
+    .input-group input {
+        height: 43px;
+    }
+
+    .form-options {
+        margin-bottom: 12px;
+    }
+
+    .btn-login {
+        min-height: 43px;
+    }
+
+    .card-footer {
+        margin-top: 13px;
+        padding-top: 10px;
+    }
+}
+
+/* Tablet dan HP */
+@media (max-width: 760px) {
+    body {
+        background:
+            linear-gradient(145deg,
+            rgba(3,42,48,.91),
+            rgba(5,78,87,.80)),
+            url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1000&q=80')
+            center / cover no-repeat;
+    }
+
+    .container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+    }
+
+    .left-panel {
+        flex: 0 0 auto;
+        text-align: center;
+        width: 100%;
+    }
+
+    .brand-header {
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .logo-circle {
+        width: 48px;
+        height: 48px;
+    }
+
+    .brand-text {
+        text-align: left;
+    }
+
+    .brand-text h1 {
+        font-size: clamp(20px, 5vw, 27px);
+    }
+
+    .brand-text p {
+        font-size: 9px;
+        margin-top: 3px;
+    }
+
+    .accent-line {
+        display: none;
+    }
+
+    .hero-title {
+        font-size: clamp(17px, 4.4vw, 25px);
+        line-height: 1.25;
+        margin: 0 auto 7px;
+        letter-spacing: -.3px;
+    }
+
+    .hero-desc {
+        max-width: 450px;
+        font-size: 10px;
+        line-height: 1.45;
+        margin: 0 auto 10px;
+    }
+
+    .features-grid {
+        max-width: 440px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        margin: 0 auto;
+    }
+
+    .feature-card {
+        min-height: 56px;
+        border-radius: 9px;
+        padding: 6px 2px;
+        gap: 4px;
+    }
+
+    .feature-card i {
+        font-size: 16px;
+    }
+
+    .feature-card span {
+        font-size: 8px;
+        line-height: 1.25;
+    }
+
+    .right-panel {
+        flex: 0 1 auto;
+        min-height: 0;
+        width: 100%;
+        max-width: 440px;
+    }
+
+    .top-motto {
+        max-width: 100%;
+        font-size: 10px;
+        margin-bottom: 6px;
+        padding-right: 3px;
+    }
+
+    .top-motto::after {
+        width: 50px;
+        height: 2px;
+        margin-top: 3px;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 440px;
+        padding: 13px 18px 10px;
+        border-radius: 17px;
+    }
+
+    .card-logo {
+        width: 44px;
+        height: 44px;
+        margin-bottom: 3px;
+    }
+
+    .login-card h2 {
+        font-size: 21px;
+    }
+
+    .card-subtitle {
+        font-size: 9px;
+        line-height: 1.35;
+        margin-top: 3px;
+    }
+
+    .heartbeat-divider {
+        margin: 7px 0;
+        gap: 7px;
+    }
+
+    .heartbeat-divider i {
+        font-size: 15px;
+    }
+
+    .form-heading {
+        font-size: 15px;
+    }
+
+    .form-sub {
+        font-size: 9px;
+        margin: 2px 0 8px;
+    }
+
+    .error-msg {
+        font-size: 10px;
+        padding: 6px 8px;
+        margin-bottom: 7px;
+    }
+
+    .input-group {
+        margin-bottom: 7px;
+    }
+
+    .input-group input {
+        height: 37px;
+        font-size: 11px;
+        padding-left: 35px;
+        padding-right: 36px;
+        border-radius: 8px;
+    }
+
+    .input-group .left-icon {
+        left: 12px;
+        font-size: 12px;
+    }
+
+    .toggle-password {
+        right: 12px;
+        font-size: 12px;
+    }
+
+    .form-options {
+        font-size: 9px;
+        margin: 2px 0 9px;
+    }
+
+    .btn-login {
+        min-height: 38px;
+        font-size: 11px;
+        border-radius: 8px;
+    }
+
+    .card-footer {
+        font-size: 8px;
+        margin-top: 8px;
+        padding-top: 7px;
+    }
+
+    .bottom-location {
+        display: none;
+    }
+
+    .wave-bottom {
+        height: 40px;
+    }
+}
+
+/* HP dengan tinggi layar pendek */
+@media (max-width: 760px) and (max-height: 700px) {
+    .container {
+        gap: 7px;
+        padding: 5px 12px;
+    }
+
+    .brand-header {
+        margin-bottom: 5px;
+    }
+
+    .logo-circle {
+        width: 38px;
+        height: 38px;
+    }
+
+    .brand-text h1 {
+        font-size: 19px;
+    }
+
+    .brand-text p {
+        font-size: 8px;
+    }
+
+    .hero-title {
+        font-size: 17px;
+        margin-bottom: 4px;
+    }
+
+    .hero-desc {
+        font-size: 9px;
+        margin-bottom: 6px;
+    }
+
+    .feature-card {
+        min-height: 46px;
+        padding: 4px 2px;
+    }
+
+    .feature-card i {
+        font-size: 13px;
+    }
+
+    .feature-card span {
+        font-size: 7px;
+    }
+
+    .top-motto {
+        font-size: 9px;
+        margin-bottom: 3px;
+    }
+
+    .login-card {
+        padding: 8px 14px 7px;
+    }
+
+    .card-logo {
+        width: 34px;
+        height: 34px;
+    }
+
+    .login-card h2 {
+        font-size: 18px;
+    }
+
+    .card-subtitle {
+        font-size: 8px;
+    }
+
+    .heartbeat-divider {
+        margin: 5px 0;
+    }
+
+    .form-heading {
+        font-size: 13px;
+    }
+
+    .form-sub {
+        font-size: 8px;
+        margin-bottom: 5px;
+    }
+
+    .input-group {
+        margin-bottom: 5px;
+    }
+
+    .input-group input {
+        height: 32px;
+        font-size: 10px;
+    }
+
+    .form-options {
+        margin-bottom: 6px;
+        font-size: 8px;
+    }
+
+    .btn-login {
+        min-height: 33px;
+        font-size: 10px;
+    }
+
+    .card-footer {
+        margin-top: 6px;
+        padding-top: 5px;
+        font-size: 7px;
+    }
+}
+
+/* HP sangat kecil atau mode landscape */
+@media (max-width: 760px) and (max-height: 480px) {
+    .container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        padding: 6px 12px;
+    }
+
+    .left-panel {
+        text-align: left;
+    }
+
+    .brand-header {
+        justify-content: flex-start;
+    }
+
+    .hero-title {
+        font-size: 16px;
+    }
+
+    .hero-desc {
+        font-size: 9px;
+    }
+
+    .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 250px;
+        margin: 0;
+    }
+
+    .feature-card {
+        min-height: 35px;
+        flex-direction: row;
+    }
+
+    .right-panel {
+        max-width: none;
+    }
+
+    .top-motto {
+        display: none;
+    }
+
+    .login-card {
+        padding: 7px 12px;
+    }
+
+    .card-logo {
+        display: none;
+    }
+
+    .heartbeat-divider {
+        margin: 4px 0;
+    }
+
+    .card-footer {
+        margin-top: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <!-- PANEL KIRI -->
+    <section class="left-panel">
+
+        <div class="brand-header">
+            <div class="logo-circle">
+                <img src="logo-kesmas.jpg"
+                     alt="Logo Kesehatan Masyarakat"
+                     onerror="this.style.display='none'; this.parentElement.style.display='none';">
+            </div>
+
+            <div class="brand-text">
+                <h1>SIP-KESMAS</h1>
+                <p>
+                    Sistem Informasi Pelayanan dan<br>
+                    Pemantauan Kesehatan Masyarakat
+                </p>
+            </div>
+        </div>
+
+        <div class="accent-line"></div>
+
+        <h2 class="hero-title">
+            Wujudkan Masyarakat <span>Sehat</span><br>
+            Melalui Data yang Akurat dan<br>
+            Pelayanan yang <span>Optimal</span>
+        </h2>
+
+        <p class="hero-desc">
+            SIP-KESMAS hadir untuk mendukung pengelolaan
+            data kesehatan masyarakat secara digital,
+            cepat dan terpercaya.
+        </p>
+
+        <div class="features-grid">
+
+            <div class="feature-card">
+                <i class="fa-solid fa-users"></i>
+                <span>Data<br>Masyarakat</span>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>Pemantauan<br>Kesehatan</span>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Statistik<br>Kesehatan</span>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-file-medical"></i>
+                <span>Laporan<br>Terpadu</span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PANEL KANAN -->
+    <section class="right-panel">
+
+        <div class="top-motto">
+            Sehat Bersama,<br>
+            Masyarakat Sejahtera
+        </div>
+
+        <div class="login-card">
+
+            <div class="card-logo">
+                <img src="logo-kesmas.jpg"
+                     alt="Logo Kesehatan Masyarakat"
+                     onerror="this.style.display='none';">
+            </div>
+
+            <h2>SIP-KESMAS</h2>
+
+            <p class="card-subtitle">
+                Sistem Informasi Pelayanan dan<br>
+                Pemantauan Kesehatan Masyarakat
+            </p>
+
+            <div class="heartbeat-divider">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+
+            <h3 class="form-heading">Masuk ke Sistem</h3>
+            <p class="form-sub">
+                Silakan login untuk mengakses aplikasi
+            </p>
+
+            <div class="error-msg" id="errorMsg" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                Username atau password salah!
+            </div>
+
+            <form id="loginForm">
+
+                <div class="input-group">
+                    <i class="fa-solid fa-user left-icon"></i>
+
+                    <input
+                        type="text"
+                        id="username"
+                        placeholder="Username"
+                        autocomplete="username"
+                        required>
+                </div>
+
+                <div class="input-group">
+                    <i class="fa-solid fa-lock left-icon"></i>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Password"
+                        autocomplete="current-password"
+                        required>
+
+                    <i class="fa-solid fa-eye-slash toggle-password"
+                       id="togglePassword"
+                       role="button"
+                       tabindex="0"
+                       aria-label="Tampilkan password"></i>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        Ingat Saya
+                    </label>
+
+                    <a href="#" class="forgot-link" id="forgotLink">
+                        Lupa Password?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    Masuk ke Portal
+                </button>
+
+            </form>
+
+            <div class="card-footer">
+                &copy; 2026 SIP-KESMAS |
+                Universitas Islam Al-Ihya Kuningan
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<div class="bottom-location">
+    <i class="fa-solid fa-location-dot"></i>
+    Kesehatan Masyarakat, Prioritas Kita Bersama
+</div>
+
+<svg class="wave-bottom"
+     viewBox="0 0 1440 120"
+     preserveAspectRatio="none"
+     xmlns="http://www.w3.org/2000/svg">
+
+    <path fill="#079b78" fill-opacity=".55"
+          d="M0,55 C200,110 330,15 550,52
+             S900,110 1100,55 S1320,20 1440,48
+             L1440,120 L0,120 Z"/>
+
+    <path fill="#047857" fill-opacity=".78"
+          d="M0,83 C220,45 400,110 650,75
+             S1050,35 1220,80 S1370,90 1440,70
+             L1440,120 L0,120 Z"/>
+
+    <path fill="#36d6a0" fill-opacity=".65"
+          d="M0,100 C250,60 450,120 720,90
+             S1100,50 1440,92
+             L1440,120 L0,120 Z"/>
+</svg>
+
+<script>
+const loginForm = document.getElementById('loginForm');
+const usernameInput = document.getElementById('username');
+const passwordInput = document.getElementById('password');
+const togglePassword = document.getElementById('togglePassword');
+const errorMsg = document.getElementById('errorMsg');
+const rememberMe = document.getElementById('rememberMe');
+const forgotLink = document.getElementById('forgotLink');
+
+/*
+  Login demo sisi browser.
+  Untuk aplikasi sungguhan, validasi sebaiknya dilakukan
+  melalui backend PHP dan database.
+*/
+const VALID_USER = 'kesmasjaya';
+const VALID_PASS = 'cantik9999';
+
+/* Tampilkan atau sembunyikan password */
+function togglePasswordVisibility() {
+    const hidden = passwordInput.type === 'password';
+
+    passwordInput.type = hidden ? 'text' : 'password';
+
+    togglePassword.classList.toggle('fa-eye', hidden);
+    togglePassword.classList.toggle('fa-eye-slash', !hidden);
+
+    togglePassword.setAttribute(
+        'aria-label',
+        hidden ? 'Sembunyikan password' : 'Tampilkan password'
+    );
+}
+
+togglePassword.addEventListener('click', togglePasswordVisibility);
+
+togglePassword.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        togglePasswordVisibility();
+    }
+});
+
+/* Isi username yang pernah dipilih untuk diingat */
+try {
+    const savedUsername = localStorage.getItem('sipkesmas_saved_username');
+
+    if (savedUsername) {
+        usernameInput.value = savedUsername;
+        rememberMe.checked = true;
+    }
+} catch (error) {
+    // Aplikasi tetap dapat digunakan jika penyimpanan tidak tersedia.
+}
+
+/* Pesan lupa password */
+forgotLink.addEventListener('click', function(event) {
+    event.preventDefault();
+
+    alert(
+        'Untuk mengatur ulang password, silakan hubungi administrator SIP-KESMAS.'
+    );
+});
+
+/* Proses login demo */
+loginForm.addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const username = usernameInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
+
+    if (username === VALID_USER && password === VALID_PASS) {
+        errorMsg.style.display = 'none';
+
+        try {
+            sessionStorage.setItem('sipkesmas_auth', 'true');
+            sessionStorage.setItem('sipkesmas_user', username);
+
+            if (rememberMe.checked) {
+                localStorage.setItem('sipkesmas_saved_username', username);
+            } else {
+                localStorage.removeItem('sipkesmas_saved_username');
+            }
+        } catch (error) {
+            // Navigasi tetap berjalan jika penyimpanan tidak tersedia.
+        }
+
+        window.location.href = 'dashboard.html';
+    } else {
+        errorMsg.style.display = 'block';
+        passwordInput.value = '';
+        passwordInput.focus();
+    }
+});
+</script>
+
+<!-- Sebelum </body> -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.warn('SW gagal didaftarkan:', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>

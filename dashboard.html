@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - SIP-KESMAS</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --green: #07866b;
+  --dark: #063d35;
+  --blue: #1677c8;
+  --bg: #f1f5f9;
+  --text: #172033;
+  --muted: #64748b;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Poppins',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+a { color:inherit; text-decoration:none; }
+button { font-family:inherit; cursor:pointer; }
+
+/* SIDEBAR */
+.sidebar {
+  position:fixed;
+  inset:0 auto 0 0;
+  width:245px;
+  background:linear-gradient(180deg,#071521,#063d35);
+  color:white;
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+  z-index:1000;
+  transition:transform .25s ease;
+}
+.brand {
+  padding:19px 15px;
+  text-align:center;
+  border-bottom:1px solid #ffffff18;
+}
+.logo {
+  width:66px;
+  height:66px;
+  margin:0 auto 9px;
+  padding:3px;
+  border-radius:50%;
+  background:#fff;
+  display:grid;
+  place-items:center;
+}
+.logo svg { width:100%; height:100%; }
+.brand h2 { font-size:19px; letter-spacing:.5px; }
+.brand p { font-size:10px; line-height:1.5; color:#b8eadb; }
+
+.nav-menu { padding:13px 10px; flex:1; }
+.nav-label {
+  color:#78d9bb;
+  font-size:10px;
+  letter-spacing:1px;
+  padding:16px 12px 7px;
+}
+.nav-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 12px;
+  margin-bottom:4px;
+  border-radius:9px;
+  color:#e1e9ef;
+  font-size:12px;
+  transition:.2s;
+}
+.nav-item i { width:19px; text-align:center; }
+.nav-item:hover,.nav-item.active {
+  background:linear-gradient(90deg,#0c9878,#08765f);
+  color:#fff;
+}
+.nav-item.active { font-weight:600; }
+.sidebar-footer {
+  padding:14px 8px;
+  text-align:center;
+  color:#b8eadb;
+  font-size:10px;
+  border-top:1px solid #ffffff18;
+}
+
+/* MAIN & TOPBAR */
+.main {
+  margin-left:245px;
+  min-width:0;
+  min-height:100vh;
+}
+.topbar {
+  min-height:72px;
+  padding:12px 23px;
+  background:linear-gradient(100deg,#fff 40%,#d8f5e9 78%,#087c65);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  box-shadow:0 3px 12px #00000008;
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+.top-left,.top-right,.identity,.profile {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.menu-btn {
+  border:0;
+  background:transparent;
+  color:var(--dark);
+  font-size:19px;
+  padding:7px;
+}
+
+/* REVISI LOGO TOPBAR AGAR SAMA DENGAN SIDEBAR */
+.identity-mark {
+  width:42px;
+  height:42px;
+  padding:2px;
+  border-radius:50%;
+  background:#ffffff;
+  box-shadow:0 2px 8px rgba(6,61,53,0.12);
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+.identity-mark svg {
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+.identity-text strong { display:block; font-size:13px; }
+.identity-text span { display:block; font-size:10px; color:#477466; }
+.top-right { gap:15px; }
+.notif { position:relative; color:var(--dark); font-size:17px; }
+.notif span {
+  position:absolute;
+  top:-8px;
+  right:-9px;
+  background:#ef4444;
+  color:#fff;
+  font-size:9px;
+  padding:2px 5px;
+  border-radius:20px;
+}
+.avatar {
+  width:35px;
+  height:35px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#d1fae5;
+  color:#065f46;
+  font-size:12px;
+  font-weight:700;
+}
+.profile-name strong { display:block; font-size:11px; }
+.profile-name span { display:block; font-size:10px; color:#64748b; }
+.logout {
+  padding:8px 11px;
+  border:0;
+  border-radius:8px;
+  color:white;
+  background:#075e4d;
+  font-size:11px;
+}
+.logout:hover { background:#b91c1c; }
+
+/* CONTENT */
+.content { padding:20px 22px 26px; }
+.page-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:18px;
+}
+.page-title { border-left:4px solid #10b981; padding-left:12px; }
+.page-title h1 { font-size:23px; }
+.page-title p { font-size:11px; color:var(--muted); }
+.date-pill {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:#d7f5e8;
+  color:#065f46;
+  padding:10px 13px;
+  border-radius:9px;
+  font-size:11px;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+/* CLICKABLE STAT CARDS */
+.stats {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:17px;
+}
+.stat {
+  display:block;
+  min-width:0;
+  background:#fff;
+  border-radius:13px;
+  padding:14px;
+  box-shadow:0 3px 12px #00000005;
+  border:1px solid transparent;
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.stat:hover {
+  transform:translateY(-3px);
+  border-color:#10b981;
+  box-shadow:0 7px 20px #064e3b12;
+}
+.stat-top { display:flex; align-items:center; gap:10px; }
+.stat-icon {
+  flex-shrink:0;
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  font-size:16px;
+}
+.green { background:#d1fae5; color:#047857; }
+.blue { background:#dbeafe; color:#1d4ed8; }
+.pink { background:#fce7f3; color:#be185d; }
+.orange { background:#fef3c7; color:#b45309; }
+.purple { background:#ede9fe; color:#6d28d9; }
+.stat-label { font-size:10px; color:#64748b; display:block; }
+.stat-number { display:block; font-size:21px; font-weight:700; line-height:1.5; }
+.stat-hint { margin-top:8px; font-size:10px; color:#07866b; }
+.stat-hint i { margin-right:4px; }
+
+/* PANELS */
+.middle {
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1.05fr);
+  gap:13px;
+  margin-bottom:17px;
+}
+.panel {
+  background:#fff;
+  border-radius:12px;
+  overflow:hidden;
+  min-width:0;
+  box-shadow:0 3px 12px #00000005;
+}
+.panel-head {
+  min-height:44px;
+  padding:12px 14px;
+  background:#073d36;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:11px;
+  font-weight:600;
+}
+.panel-head i { margin-right:5px; }
+.panel-head a { color:#a7f3d0; font-size:10px; white-space:nowrap; }
+.panel-body { padding:14px; }
+.chart-area { position:relative; height:220px; }
+.chart-area canvas { width:100% !important; height:100% !important; }
+.year {
+  padding:4px 8px;
+  background:#087c65;
+  border-radius:20px;
+  font-size:10px;
+}
+.donut-layout {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+.donut-chart {
+  position:relative;
+  width:155px;
+  max-width:100%;
+  height:155px;
+}
+.donut-chart canvas { width:100% !important; height:100% !important; }
+.donut-center {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  pointer-events:none;
+}
+.donut-center strong { font-size:20px; }
+.donut-center span { font-size:9px; color:#64748b; }
+.legend { width:100%; font-size:10px; }
+.legend-row {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:4px 0;
+}
+.dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.legend-row strong { margin-left:auto; white-space:nowrap; }
+.news-item {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding:10px 0;
+  border-bottom:1px solid #edf2f7;
+}
+.news-item:last-child { border-bottom:0; }
+.news-icon {
+  width:40px;
+  height:40px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  background:#d1fae5;
+  color:#047857;
+  font-size:16px;
+}
+.news-item strong { display:block; font-size:10px; line-height:1.5; }
+.news-item span { color:#64748b; font-size:9px; }
+
+/* BOTTOM */
+.bottom {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);
+  gap:13px;
+}
+.event-box { display:flex; gap:13px; align-items:center; }
+.event-date {
+  min-width:65px;
+  padding:12px 8px;
+  border-radius:10px;
+  background:linear-gradient(135deg,#10b981,#065f46);
+  color:white;
+  text-align:center;
+}
+.event-date strong { display:block; font-size:25px; line-height:1.2; }
+.event-date span { font-size:10px; }
+.event-detail h3 { font-size:12px; }
+.event-detail p { font-size:10px; color:#64748b; margin-top:5px; }
+.status {
+  display:inline-block;
+  background:#d1fae5;
+  color:#047857;
+  padding:3px 7px;
+  border-radius:20px;
+  font-size:9px;
+  margin-top:6px;
+}
+.activity {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);
+  gap:5px 10px;
+  padding:10px 0;
+  border-bottom:1px solid #edf2f7;
+  font-size:10px;
+}
+.activity:last-child { border:0; }
+.activity strong { font-weight:600; }
+.activity small { grid-column:2; color:#64748b; font-size:9px; }
+
+/* RESPONSIVE */
+.overlay { display:none; }
+
+@media(max-width:1250px) {
+  .stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .middle { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .middle .panel:last-child { grid-column:1/-1; }
+}
+@media(max-width:850px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); }
+  .main { margin-left:0; }
+  .overlay.show {
+    display:block;
+    position:fixed;
+    inset:0;
+    background:#0007;
+    z-index:900;
+  }
+  .topbar { padding:11px 13px; }
+  .identity-text strong { font-size:11px; }
+  .identity-text span { font-size:9px; }
+  .top-right { gap:9px; }
+  .content { padding:15px; }
+  .page-head { align-items:flex-start; flex-direction:column; }
+  .date-pill { white-space:normal; }
+  .bottom { grid-template-columns:1fr; }
+}
+@media(max-width:540px) {
+  .identity-mark { width:36px; height:36px; }
+  .identity { gap:7px; }
+  .identity-text { max-width:190px; }
+  .profile-name { display:none; }
+  .top-right { gap:8px; }
+  .logout { padding:8px; font-size:10px; }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .stat { padding:11px; }
+  .stat-icon { width:34px; height:34px; font-size:14px; }
+  .stat-top { gap:8px; }
+  .stat-number { font-size:19px; }
+  .stat-label { font-size:9px; }
+  .middle { grid-template-columns:1fr; }
+  .middle .panel:last-child { grid-column:auto; }
+  .chart-area { height:205px; }
+  .page-title h1 { font-size:21px; }
+  .page-title p { line-height:1.6; }
+  .activity { grid-template-columns:1fr; }
+  .activity small { grid-column:1; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo">
+      <!-- Logo kesehatan SIP-KESMAS -->
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+        <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+        <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+        <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>SIP-KESMAS</h2>
+    <p>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</p>
+  </div>
+
+  <nav class="nav-menu">
+    <a href="dashboard.html" class="nav-item active"><i class="fa-solid fa-house"></i> Dashboard</a>
+    <a href="data-masyarakat.html" class="nav-item"><i class="fa-solid fa-users"></i> Data Masyarakat</a>
+    <a href="data-balita.html" class="nav-item"><i class="fa-solid fa-baby"></i> Data Balita</a>
+    <a href="data-ibu-hamil.html" class="nav-item"><i class="fa-solid fa-person-pregnant"></i> Data Ibu Hamil</a>
+    <a href="data-lansia.html" class="nav-item"><i class="fa-solid fa-person-cane"></i> Data Lansia</a>
+    <a href="data-penyakit.html" class="nav-item"><i class="fa-solid fa-heart-pulse"></i> Data Penyakit</a>
+    <a href="kegiatan-kesehatan.html" class="nav-item"><i class="fa-solid fa-notes-medical"></i> Kegiatan Kesehatan</a>
+    <a href="edukasi-kesehatan.html" class="nav-item"><i class="fa-solid fa-book-medical"></i> Edukasi Kesehatan</a>
+    <a href="statistik-kesehatan.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Statistik Kesehatan</a>
+    <a href="laporan.html" class="nav-item"><i class="fa-solid fa-file-lines"></i> Laporan</a>
+
+    <div class="nav-label">PENGATURAN</div>
+    <a href="manajemen-pengguna.html" class="nav-item"><i class="fa-solid fa-user-gear"></i> Manajemen Pengguna</a>
+    <a href="pengaturan-sistem.html" class="nav-item"><i class="fa-solid fa-gear"></i> Pengaturan Sistem</a>
+  </nav>
+
+  <div class="sidebar-footer">Sehat Bersama,<br>Masyarakat Sejahtera</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" onclick="toggleSidebar()" aria-label="Buka menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <div class="identity">
+        <!-- Logo topbar disamakan dengan logo sidebar -->
+        <div class="identity-mark">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+            <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+            <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+            <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="identity-text">
+          <strong>SIP-KESMAS</strong>
+          <span>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div class="notif" title="Notifikasi">
+        <i class="fa-solid fa-bell"></i><span>3</span>
+      </div>
+
+      <div class="profile">
+        <div class="avatar" id="userAvatar">AF</div>
+        <div class="profile-name">
+          <strong id="displayUserName">Admin</strong>
+          <span>Administrator</span>
+        </div>
+      </div>
+
+      <button class="logout" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+      </button>
+    </div>
+  </header>
+
+  <section class="content">
+
+    <div class="page-head">
+      <div class="page-title">
+        <h1>Dashboard</h1>
+        <p>Ringkasan Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat.</p>
+      </div>
+
+      <div class="date-pill">
+        <i class="fa-regular fa-calendar-days"></i>
+        <span id="liveDate">Memuat tanggal dan waktu...</span>
+      </div>
+    </div>
+
+    <!-- KARTU STATISTIK: SETIAP KARTU BISA DIKLIK -->
+    <div class="stats">
+
+      <a href="data-masyarakat.html" class="stat">
+        <div class="stat-top">
+          <div class="stat-icon green"><i class="fa-solid fa-users"></i></div>
+          <div>
+            <span class="stat-label">Total Masyarakat</span>
+            <strong class="stat-number" id="totalMasyarakat">5.248</strong>
+          </div>
+        </div>
+        <div class="stat-hint"><i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat data masyarakat</div>
+      </a>
+
+      <a href="data-balita.html" class="stat">
+        <div class="stat-top">
+          <div class="stat-icon blue"><i class="fa-solid fa-baby"></i></div>
+          <div>
+            <span class="stat-label">Total Balita</span>
+            <strong class="stat-number" id="totalBalita">812</strong>
+          </div>
+        </div>
+        <div class="stat-hint"><i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat data balita</div>
+      </a>
+
+      <a href="data-ibu-hamil.html" class="stat">
+        <div class="stat-top">
+          <div class="stat-icon pink"><i class="fa-solid fa-person-pregnant"></i></div>
+          <div>
+            <span class="stat-label">Total Ibu Hamil</span>
+            <strong class="stat-number" id="totalIbuHamil">287</strong>
+          </div>
+        </div>
+        <div class="stat-hint"><i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat data ibu hamil</div>
+      </a>
+
+      <a href="data-lansia.html" class="stat">
+        <div class="stat-top">
+          <div class="stat-icon orange"><i class="fa-solid fa-person-cane"></i></div>
+          <div>
+            <span class="stat-label">Total Lansia</span>
+            <strong class="stat-number" id="totalLansia">1.092</strong>
+          </div>
+        </div>
+        <div class="stat-hint"><i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat data lansia</div>
+      </a>
+
+      <a href="kegiatan-kesehatan.html" class="stat">
+        <div class="stat-top">
+          <div class="stat-icon purple"><i class="fa-solid fa-kit-medical"></i></div>
+          <div>
+            <span class="stat-label">Kegiatan Kesehatan</span>
+            <strong class="stat-number" id="totalKegiatan">24</strong>
+          </div>
+        </div>
+        <div class="stat-hint"><i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat kegiatan kesehatan</div>
+      </a>
+
+    </div>
+
+    <!-- GRAFIK -->
+    <div class="middle">
+
+      <section class="panel">
+        <div class="panel-head">
+          <span><i class="fa-solid fa-chart-line"></i> Statistik Kesehatan</span>
+          <span class="year" id="chartYear">2026</span>
+        </div>
+        <div class="panel-body">
+          <div class="chart-area">
+            <canvas id="healthChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span><i class="fa-solid fa-location-dot"></i> Penduduk per Dusun</span>
+        </div>
+        <div class="panel-body">
+          <div class="donut-layout">
+            <div class="donut-chart">
+              <canvas id="dusunChart"></canvas>
+              <div class="donut-center">
+                <strong id="dusunTotal">5.248</strong>
+                <span>Total penduduk</span>
+              </div>
+            </div>
+
+            <div class="legend" id="dusunLegend">
+              <div class="legend-row"><span class="dot" style="background:#07866b"></span>Dusun I <strong>1.400</strong></div>
+              <div class="legend-row"><span class="dot" style="background:#1677c8"></span>Dusun II <strong>1.320</strong></div>
+              <div class="legend-row"><span class="dot" style="background:#f59e0b"></span>Dusun III <strong>1.280</strong></div>
+              <div class="legend-row"><span class="dot" style="background:#a855f7"></span>Dusun IV <strong>1.248</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span><i class="fa-solid fa-bullhorn"></i> Informasi Terbaru</span>
+          <a href="kegiatan-kesehatan.html">Lihat semua</a>
+        </div>
+        <div class="panel-body">
+          <div class="news-item">
+            <div class="news-icon"><i class="fa-solid fa-baby"></i></div>
+            <div>
+              <strong>Pelaksanaan Posyandu Balita di Dusun I</strong>
+              <span><i class="fa-regular fa-calendar"></i> 20 Desember 2026</span>
+            </div>
+          </div>
+          <div class="news-item">
+            <div class="news-icon"><i class="fa-solid fa-hand-holding-medical"></i></div>
+            <div>
+              <strong>Penyuluhan PHBS di Desa</strong>
+              <span><i class="fa-regular fa-calendar"></i> 18 Desember 2026</span>
+            </div>
+          </div>
+          <div class="news-item">
+            <div class="news-icon"><i class="fa-solid fa-stethoscope"></i></div>
+            <div>
+              <strong>Jadwal Posyandu Lansia Bulan Ini</strong>
+              <span><i class="fa-regular fa-calendar"></i> 15 Desember 2026</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- KEGIATAN DAN AKTIVITAS -->
+    <div class="bottom">
+
+      <section class="panel">
+        <div class="panel-head">
+          <span><i class="fa-regular fa-calendar-check"></i> Kegiatan Terdekat</span>
+          <a href="kegiatan-kesehatan.html">Lihat semua</a>
+        </div>
+        <div class="panel-body">
+          <div class="event-box">
+            <div class="event-date">
+              <strong>24</strong>
+              <span>Des<br>2026</span>
+            </div>
+            <div class="event-detail">
+              <h3>Posyandu Balita</h3>
+              <span class="status">Terjadwal</span>
+              <p><i class="fa-solid fa-location-dot"></i> Balai Desa</p>
+              <p><i class="fa-regular fa-clock"></i> 08.00 WIB - Selesai</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span><i class="fa-solid fa-clock-rotate-left"></i> Aktivitas Terbaru</span>
+          <a href="laporan.html">Lihat semua</a>
+        </div>
+        <div class="panel-body">
+          <div class="activity">
+            <strong><i class="fa-solid fa-baby" style="color:#07866b"></i> Data Balita</strong>
+            <span>Penambahan data balita</span>
+            <small>Contoh aktivitas dashboard</small>
+          </div>
+          <div class="activity">
+            <strong><i class="fa-solid fa-notes-medical" style="color:#f59e0b"></i> Kegiatan</strong>
+            <span>Pembaruan kegiatan kesehatan</span>
+            <small>Contoh aktivitas dashboard</small>
+          </div>
+          <div class="activity">
+            <strong><i class="fa-solid fa-file-lines" style="color:#1677c8"></i> Laporan</strong>
+            <span>Pengelolaan laporan kesehatan</span>
+            <small>Contoh aktivitas dashboard</small>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </section>
+</main>
+
+<script>
+// ===================================================
+// 1. LOGIN
+// Sesuaikan dengan sistem login yang sudah digunakan.
+// ===================================================
+if (sessionStorage.getItem('sipkesmas_auth') !== 'true') {
+  window.location.replace('index.html');
+}
+
+const savedUser = sessionStorage.getItem('sipkesmas_user');
+
+if (savedUser) {
+  document.getElementById('displayUserName').textContent = savedUser;
+  document.getElementById('userAvatar').textContent =
+    savedUser.trim().substring(0, 2).toUpperCase();
+}
+
+function logout() {
+  if (confirm('Apakah kamu yakin ingin keluar dari sistem?')) {
+    sessionStorage.removeItem('sipkesmas_auth');
+    sessionStorage.removeItem('sipkesmas_user');
+    window.location.href = 'index.html';
+  }
+}
+
+// ===================================================
+// 2. TANGGAL DAN JAM OTOMATIS DARI PERANGKAT
+// ===================================================
+function updateDateTime() {
+  const now = new Date();
+
+  const dateText = new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta'
+  }).format(now);
+
+  const timeText = new Intl.DateTimeFormat('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Jakarta'
+  }).format(now);
+
+  document.getElementById('liveDate').textContent =
+    dateText + ' | ' + timeText + ' WIB';
+
+  document.getElementById('chartYear').textContent =
+    new Intl.DateTimeFormat('id-ID', {
+      year: 'numeric',
+      timeZone: 'Asia/Jakarta'
+    }).format(now);
+}
+
+updateDateTime();
+setInterval(updateDateTime, 1000);
+
+// ===================================================
+// 3. MENU SIDEBAR RESPONSIF
+// ===================================================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+// ===================================================
+// 4. DATA CONTOH DASHBOARD
+// Ganti dengan data database ketika backend tersedia.
+// ===================================================
+const dashboardData = {
+  masyarakat: 5248,
+  balita: 812,
+  ibuHamil: 287,
+  lansia: 1092,
+  kegiatan: 24,
+
+  // Angka berikut hanya contoh pembagian empat dusun.
+  dusun: [1400, 1320, 1280, 1248]
+};
+
+const formatNumber = n => n.toLocaleString('id-ID');
+
+document.getElementById('totalMasyarakat').textContent =
+  formatNumber(dashboardData.masyarakat);
+
+document.getElementById('totalBalita').textContent =
+  formatNumber(dashboardData.balita);
+
+document.getElementById('totalIbuHamil').textContent =
+  formatNumber(dashboardData.ibuHamil);
+
+document.getElementById('totalLansia').textContent =
+  formatNumber(dashboardData.lansia);
+
+document.getElementById('totalKegiatan').textContent =
+  formatNumber(dashboardData.kegiatan);
+
+document.getElementById('dusunTotal').textContent =
+  formatNumber(dashboardData.dusun.reduce((a, b) => a + b, 0));
+
+// ===================================================
+// 5. GRAFIK STATISTIK KESEHATAN
+// Angka bulanan ini contoh, bukan data riil database.
+// ===================================================
+if (window.Chart) {
+  Chart.defaults.font.family = 'Poppins';
+  Chart.defaults.font.size = 10;
+
+  new Chart(document.getElementById('healthChart'), {
+    type: 'line',
+    data: {
+      labels: [
+        'Jan','Feb','Mar','Apr','Mei','Jun',
+        'Jul','Agt','Sep','Okt','Nov','Des'
+      ],
+      datasets: [
+        {
+          label: 'Balita',
+          data: [760,770,775,780,785,790,805,800,798,802,808,812],
+          borderColor: '#07866b',
+          backgroundColor: '#07866b',
+          tension: 0.35,
+          pointRadius: 2,
+          borderWidth: 2
+        },
+        {
+          label: 'Ibu Hamil',
+          data: [260,265,270,268,275,280,290,288,285,283,285,287],
+          borderColor: '#1677c8',
+          backgroundColor: '#1677c8',
+          tension: 0.35,
+          pointRadius: 2,
+          borderWidth: 2
+        },
+        {
+          label: 'Lansia',
+          data: [1020,1030,1040,1050,1055,1060,1080,1090,1085,1088,1090,1092],
+          borderColor: '#f59e0b',
+          backgroundColor: '#f59e0b',
+          tension: 0.35,
+          pointRadius: 2,
+          borderWidth: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { usePointStyle: true, boxWidth: 7, padding: 12 }
+        }
+      },
+      scales: {
+        y: { beginAtZero: true, ticks: { maxTicksLimit: 5 } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // =================================================
+  // 6. GRAFIK EMPAT DUSUN
+  // =================================================
+  new Chart(document.getElementById('dusunChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Dusun I','Dusun II','Dusun III','Dusun IV'],
+      datasets: [{
+        data: dashboardData.dusun,
+        backgroundColor: ['#07866b','#1677c8','#f59e0b','#a855f7'],
+        borderColor: '#ffffff',
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '70%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return context.label + ': ' + formatNumber(context.raw) + ' orang';
+            }
+          }
+        }
+      }
+    }
+  });
+}
+</script>
+
+</body>
+</html>

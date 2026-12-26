@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Balita - SIP-KESMAS</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+body{background:#f1f5f9;color:#0f172a;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.sidebar{width:240px;position:fixed;inset:0 auto 0 0;z-index:100;background:linear-gradient(180deg,#064e3b,#022c22);color:white;display:flex;flex-direction:column;overflow-y:auto}
+.sidebar-brand{text-align:center;padding:20px 14px 16px;border-bottom:1px solid #ffffff20}
+.sidebar-logo{width:68px;height:68px;margin:0 auto 10px;background:white;border-radius:50%;padding:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sidebar-logo svg{width:100%;height:100%;display:block}
+.sidebar-brand h2{font-size:19px;font-weight:700}
+.sidebar-brand p{font-size:10px;color:#a7f3d0;line-height:1.5;margin-top:4px}
+.nav-menu{padding:14px 10px;flex:1}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 13px;color:#e2e8f0;text-decoration:none;font-size:12.5px;border-radius:10px;margin-bottom:4px;transition:.2s}
+.nav-item i{width:18px;text-align:center}
+.nav-item:hover{background:#ffffff15}
+.nav-item.active{background:linear-gradient(90deg,#10b981,#059669);color:white;font-weight:600}
+.nav-label{font-size:10px;letter-spacing:1px;color:#6ee7b7;padding:15px 13px 7px}
+.sidebar-footer{text-align:center;padding:16px 12px;font-size:11px;color:#a7f3d0;border-top:1px solid #ffffff15}
+.main-content{margin-left:240px;min-height:100vh;min-width:0}
+.topbar{min-height:72px;background:linear-gradient(100deg,#fff 50%,#d1fae5 80%,#047857 100%);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;box-shadow:0 2px 10px #00000008;position:sticky;top:0;z-index:90}
+.topbar-left{display:flex;align-items:center;gap:15px}
+.menu-toggle{background:transparent;border:0;font-size:20px;color:#064e3b}
+.brand-info{display:flex;align-items:center;gap:11px}
+.brand-logo{width:43px;height:43px;padding:2px;background:white;border-radius:50%;box-shadow:0 2px 8px rgba(6,78,59,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-logo svg{width:100%;height:100%;display:block}
+.brand-text strong{display:block;font-size:14px;color:#064e3b}
+.brand-text span{display:block;font-size:10px;color:#475569;line-height:1.5}
+.topbar-right{display:flex;align-items:center;gap:15px;color:#064e3b}
+.user-profile{display:flex;align-items:center;gap:9px}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:#d1fae5;display:grid;place-items:center;font-weight:700}
+.user-meta strong{display:block;font-size:12px}
+.user-meta span{font-size:10px;color:#64748b}
+.btn-logout{background:#064e3b;color:white;border:0;border-radius:8px;padding:8px 11px;font-size:11px}
+.btn-logout:hover{background:#b91c1c}
+.content-wrapper{padding:22px 24px 35px}
+.page-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.page-title{display:flex;align-items:center;gap:12px}
+.page-title-icon{width:48px;height:48px;border-radius:50%;background:#a7f3d0;color:#065f46;display:grid;place-items:center;font-size:23px}
+.page-title h1{font-size:23px}
+.page-title p{font-size:12px;color:#64748b}
+.breadcrumb{background:#e2e8f0;padding:7px 13px;border-radius:20px;font-size:11px;white-space:nowrap}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}
+.stat-card{background:white;border:2px solid transparent;border-radius:14px;padding:15px;box-shadow:0 4px 14px #00000005;cursor:pointer;transition:.2s;text-align:left;color:inherit;width:100%}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 7px 18px #064e3b16}
+.stat-card.selected{border-color:#10b981;background:#f0fdf4}
+.stat-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.stat-icon{width:43px;height:43px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.icon-green{background:#a7f3d0;color:#065f46}
+.icon-blue{background:#bae6fd;color:#0369a1}
+.icon-orange{background:#fde68a;color:#b45309}
+.icon-purple{background:#ddd6fe;color:#6d28d9}
+.stat-info span{display:block;font-size:11px;color:#475569}
+.stat-info strong{font-size:24px;line-height:1.4}
+.stat-trend{font-size:10px;color:#64748b}
+.mid-grid{display:grid;grid-template-columns:1.55fr 1fr .95fr;gap:15px;margin-bottom:18px}
+.panel-card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px #00000005;min-width:0}
+.panel-header{background:#064e3b;color:white;padding:12px 15px;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-body{padding:15px}
+.year-badge{background:#047857;border:1px solid #ffffff55;padding:3px 10px;border-radius:20px;font-size:10px}
+.donut-wrap{display:flex;align-items:center;justify-content:center;gap:13px;min-height:205px}
+.donut-box{width:145px;height:145px;position:relative;flex-shrink:0}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.donut-center strong{font-size:21px}
+.donut-center span{font-size:10px;color:#64748b}
+.donut-legend{font-size:10.5px}
+.legend-item{display:flex;align-items:flex-start;gap:7px;margin-bottom:11px}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.info-box{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:11px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.info-box i{font-size:23px;color:#059669}
+.info-box strong{display:block;font-size:11px;color:#064e3b}
+.info-box span{font-size:10px;color:#475569}
+.info-quote{background:linear-gradient(135deg,#d1fae5,#e0f2fe);border-radius:11px;padding:14px;text-align:center;color:#065f46;font-weight:600;font-style:italic;font-size:12px}
+.bottom-grid{display:grid;grid-template-columns:2.1fr .9fr;gap:15px}
+.table-header{background:#064e3b;color:white;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.table-header h3{font-size:12.5px;display:flex;align-items:center;gap:8px}
+.table-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.search-box{background:white;border-radius:7px;padding:7px 9px;display:flex;align-items:center;gap:7px}
+.search-box i{color:#64748b;font-size:11px}
+.search-box input{border:0;outline:none;font-size:11px;width:130px}
+.filter-select{padding:6px 8px;border-radius:7px;border:1px solid #ffffff55;background:#047857;color:white;font-size:10px;outline:none}
+.filter-select option{background:white;color:#0f172a}
+.btn-pdf{background:#0284c7;color:white;border:0;padding:8px 10px;border-radius:7px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.btn-pdf:hover{background:#0369a1}
+.btn-pdf-alt{background:#0f766e;color:white;border:0;padding:8px 10px;border-radius:7px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.btn-pdf-alt:hover{background:#115e59}
+.btn-add{background:#10b981;color:white;border:0;padding:8px 11px;border-radius:7px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.btn-add:hover{background:#059669}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+thead{background:#d1fae5;color:#064e3b}
+th,td{padding:11px 10px;text-align:left;border-bottom:1px solid #f1f5f9}
+tbody tr:hover{background:#f8fafc}
+.badge-gizi{display:inline-block;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:600}
+.gizi-baik{background:#d1fae5;color:#065f46}
+.gizi-risiko{background:#fef3c7;color:#b45309}
+.gizi-stunting{background:#fee2e2;color:#b91c1c}
+.btn-act{border:0;padding:6px 7px;border-radius:5px;color:white;font-size:10px;margin:2px}
+.btn-detail{background:#0ea5e9}
+.btn-edit{background:#f59e0b}
+.btn-del{background:#ef4444}
+.empty-row{text-align:center;padding:25px;color:#64748b}
+.event-card{display:flex;gap:11px;align-items:center;padding:11px;border-radius:11px;background:#f8fafc;border:1px solid #e2e8f0}
+.event-thumb{width:48px;height:48px;border-radius:10px;background:#d1fae5;color:#065f46;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.event-info strong{font-size:11px}
+.event-info p{font-size:10px;color:#64748b;margin-top:4px}
+.badge-segera{background:#10b981;color:white;font-size:9px;padding:3px 6px;border-radius:10px}
+.modal-bg{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;z-index:200;padding:15px}
+.modal-box{background:white;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;border-radius:15px;padding:22px;box-shadow:0 20px 50px #0003}
+.modal-box h3{margin-bottom:5px;color:#064e3b;font-size:18px}
+.modal-description{font-size:11px;color:#64748b;margin-bottom:16px}
+.form-group{margin-bottom:11px}
+.form-group label{display:block;font-size:11px;font-weight:600;margin-bottom:5px}
+.form-group input,.form-group select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;background:white}
+.form-group input:focus,.form-group select:focus{outline:2px solid #a7f3d0;border-color:#059669}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.btn-cancel{background:#e2e8f0;border:0;padding:8px 13px;border-radius:8px;font-size:12px}
+.btn-save{background:#059669;color:white;border:0;padding:8px 15px;border-radius:8px;font-size:12px}
+.detail-line{padding:9px 0;border-bottom:1px solid #e2e8f0;font-size:12px}
+.detail-line strong{display:inline-block;min-width:125px;color:#475569}
+.toast{position:fixed;bottom:20px;right:20px;background:#064e3b;color:white;padding:12px 17px;border-radius:9px;font-size:12px;z-index:300;display:none;box-shadow:0 4px 15px #0002}
+
+#printReport{display:none}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  body{background:white;color:black}
+  body *{visibility:hidden!important}
+  #printReport,#printReport *{visibility:visible!important}
+  #printReport{display:block!important;position:absolute;left:0;top:0;width:100%;background:white;color:black}
+  #printReport h2{text-align:center;font-size:17px;margin-bottom:4px}
+  #printReport p{text-align:center;font-size:10px;margin-bottom:12px}
+  #printReport .summary-print{display:flex;justify-content:center;gap:18px;font-size:10px;margin-bottom:12px;font-weight:600}
+  #printReport table{width:100%;font-size:10px;white-space:normal;border-collapse:collapse}
+  #printReport th,#printReport td{border:1px solid #666;padding:6px 8px;color:black}
+  #printReport thead{background:#e5e7eb!important}
+}
+
+@media(max-width:1200px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mid-grid{grid-template-columns:1fr 1fr}.mid-grid .panel-card:last-child{grid-column:1/-1}.bottom-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{width:220px;transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main-content{margin-left:0}.topbar{padding:10px 13px}.brand-text span{max-width:200px}.topbar-right{gap:7px}.user-meta{display:none}.content-wrapper{padding:16px 12px}.page-header{align-items:flex-start}.breadcrumb{display:none}.stats-grid{gap:8px}.stat-card{padding:10px}.stat-info strong{font-size:21px}.stat-icon{width:35px;height:35px}.mid-grid{grid-template-columns:1fr}.mid-grid .panel-card:last-child{grid-column:auto}.donut-wrap{flex-wrap:wrap}.table-header{align-items:flex-start}.table-tools{width:100%}.search-box{flex:1}.search-box input{width:100%;min-width:80px}}
+@media(max-width:400px){.stats-grid{grid-template-columns:1fr 1fr}.brand-text strong{font-size:12px}.brand-text span{font-size:9px}.btn-logout{padding:7px;font-size:10px}}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-logo">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+        <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+        <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+        <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>SIP-KESMAS</h2>
+    <p>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</p>
+  </div>
+
+  <nav class="nav-menu">
+    <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+    <a href="data-masyarakat.html" class="nav-item"><i class="fa-solid fa-users"></i> Data Masyarakat</a>
+    <a href="data-balita.html" class="nav-item active"><i class="fa-solid fa-baby"></i> Data Balita</a>
+    <a href="data-ibu-hamil.html" class="nav-item"><i class="fa-solid fa-person-pregnant"></i> Data Ibu Hamil</a>
+    <a href="data-lansia.html" class="nav-item"><i class="fa-solid fa-person-cane"></i> Data Lansia</a>
+    <a href="data-penyakit.html" class="nav-item"><i class="fa-solid fa-heart-pulse"></i> Data Penyakit</a>
+    <a href="kegiatan-kesehatan.html" class="nav-item"><i class="fa-solid fa-notes-medical"></i> Kegiatan Kesehatan</a>
+    <a href="edukasi-kesehatan.html" class="nav-item"><i class="fa-solid fa-book-medical"></i> Edukasi Kesehatan</a>
+    <a href="statistik-kesehatan.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Statistik Kesehatan</a>
+    <a href="laporan.html" class="nav-item"><i class="fa-solid fa-file-lines"></i> Laporan</a>
+
+    <div class="nav-label">Pengaturan</div>
+    <a href="manajemen-pengguna.html" class="nav-item"><i class="fa-solid fa-user-gear"></i> Manajemen Pengguna</a>
+    <a href="pengaturan-sistem.html" class="nav-item"><i class="fa-solid fa-gear"></i> Pengaturan Sistem</a>
+  </nav>
+
+  <div class="sidebar-footer">"Sehat Bersama,<br>Masyarakat Sejahtera"</div>
+</aside>
+
+<!-- KONTEN UTAMA -->
+<main class="main-content">
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <div class="brand-info">
+      <div class="brand-logo">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+          <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+          <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+          <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>SIP-KESMAS</strong>
+        <span>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="user-profile">
+      <div class="user-avatar" id="userAvatar">AF</div>
+      <div class="user-meta">
+        <strong id="displayUserName">Admin</strong>
+        <span>Administrator</span>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">
+      <i class="fa-solid fa-right-from-bracket"></i> Keluar
+    </button>
+  </div>
+</header>
+
+<div class="content-wrapper">
+
+  <div class="page-header">
+    <div class="page-title">
+      <div class="page-title-icon"><i class="fa-solid fa-baby"></i></div>
+      <div>
+        <h1>Data Balita</h1>
+        <p>Kelola data balita untuk pemantauan tumbuh kembang anak.</p>
+      </div>
+    </div>
+    <div class="breadcrumb"><i class="fa-solid fa-house"></i> &gt; Data Balita</div>
+  </div>
+
+  <!-- KARTU STATISTIK: BISA DIKLIK -->
+  <div class="stats-grid">
+    <button class="stat-card selected" id="cardSemua" onclick="pilihKategori('Semua')">
+      <div class="stat-top">
+        <div class="stat-icon icon-green"><i class="fa-solid fa-baby"></i></div>
+        <div class="stat-info"><span>Total Balita</span><strong id="totalBalita">0</strong></div>
+      </div>
+      <div class="stat-trend">Klik untuk melihat seluruh data balita</div>
+    </button>
+
+    <button class="stat-card" id="cardBaik" onclick="pilihKategori('Baik')">
+      <div class="stat-top">
+        <div class="stat-icon icon-blue"><i class="fa-solid fa-heart"></i></div>
+        <div class="stat-info"><span>Balita Sehat</span><strong id="totalBaik">0</strong></div>
+      </div>
+      <div class="stat-trend">Klik untuk melihat balita dengan status gizi baik</div>
+    </button>
+
+    <button class="stat-card" id="cardRisiko" onclick="pilihKategori('Berisiko')">
+      <div class="stat-top">
+        <div class="stat-icon icon-orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="stat-info"><span>Balita Risiko</span><strong id="totalRisiko">0</strong></div>
+      </div>
+      <div class="stat-trend">Klik untuk melihat balita berisiko</div>
+    </button>
+
+    <button class="stat-card" id="cardStunting" onclick="pilihKategori('Stunting')">
+      <div class="stat-top">
+        <div class="stat-icon icon-purple"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div class="stat-info"><span>Balita Stunting</span><strong id="totalStunting">0</strong></div>
+      </div>
+      <div class="stat-trend">Klik untuk melihat data balita stunting</div>
+    </button>
+  </div>
+
+  <!-- GRAFIK -->
+  <div class="mid-grid">
+    <section class="panel-card">
+      <div class="panel-header">
+        <span><i class="fa-solid fa-chart-line"></i> Grafik Pertumbuhan Balita</span>
+        <span class="year-badge" id="tahunGrafik"></span>
+      </div>
+      <div class="panel-body">
+        <canvas id="growthChart" height="175"></canvas>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-header">
+        <span><i class="fa-solid fa-shield-heart"></i> Status Gizi Balita</span>
+      </div>
+      <div class="panel-body">
+        <div class="donut-wrap">
+          <div class="donut-box">
+            <canvas id="giziChart"></canvas>
+            <div class="donut-center">
+              <strong id="donutTotal">0</strong>
+              <span>Balita</span>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item">
+              <span class="dot" style="background:#059669"></span>
+              <div><strong>Baik</strong><br><span id="legendBaik">0 balita</span></div>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background:#f59e0b"></span>
+              <div><strong>Berisiko</strong><br><span id="legendRisiko">0 balita</span></div>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background:#9333ea"></span>
+              <div><strong>Stunting</strong><br><span id="legendStunting">0 balita</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-header">
+        <span><i class="fa-solid fa-bullhorn"></i> Informasi Cepat</span>
+      </div>
+      <div class="panel-body">
+        <div class="info-box">
+          <i class="fa-regular fa-calendar-check"></i>
+          <div>
+            <strong>Jadwal Posyandu Bulan Ini</strong>
+            <span>28 Desember 2026<br>Posyandu Melati</span>
+          </div>
+        </div>
+        <div class="info-quote">"Anak Sehat,<br>Masa Depan Hebat"</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TABEL DATA -->
+  <div class="bottom-grid">
+    <section class="panel-card">
+      <div class="table-header">
+        <h3><i class="fa-solid fa-list"></i> <span id="judulTabel">Data Balita Terdaftar</span></h3>
+
+        <div class="table-tools">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="searchInput" placeholder="Cari nama balita..." oninput="renderTable()">
+          </div>
+
+          <select class="filter-select" id="giziFilter" onchange="renderTable()">
+            <option value="Semua">Semua Status</option>
+            <option value="Baik">Sehat / Baik</option>
+            <option value="Berisiko">Berisiko</option>
+            <option value="Stunting">Stunting</option>
+          </select>
+
+          <button type="button" class="btn-pdf" onclick="cetakLaporanPDF(false)" title="Cetak semua data balita ke PDF">
+            <i class="fa-solid fa-file-pdf"></i> Cetak PDF
+          </button>
+
+          <button type="button" class="btn-pdf-alt" onclick="cetakLaporanPDF(true)" title="Cetak data balita sesuai filter ke PDF">
+            <i class="fa-solid fa-print"></i> PDF Terfilter
+          </button>
+
+          <button type="button" class="btn-add" onclick="bukaTambah()">
+            <i class="fa-solid fa-plus"></i> Tambah Data
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Nama Balita</th>
+              <th>Jenis Kelamin</th>
+              <th>Tanggal Lahir</th>
+              <th>Usia</th>
+              <th>Status Gizi</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-header">
+        <span><i class="fa-solid fa-calendar-days"></i> Kegiatan Terkait</span>
+      </div>
+      <div class="panel-body">
+        <div class="event-card">
+          <div class="event-thumb"><i class="fa-solid fa-children"></i></div>
+          <div class="event-info">
+            <strong>Posyandu Balita</strong>
+            <p><span class="badge-segera">Jadwal</span></p>
+            <p><i class="fa-regular fa-calendar"></i> 28 Desember 2026</p>
+            <p><i class="fa-solid fa-location-dot"></i> Posyandu Melati</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</div>
+</main>
+
+<!-- MODAL TAMBAH / EDIT -->
+<div class="modal-bg" id="dataModal">
+  <div class="modal-box">
+    <h3 id="modalTitle">Tambah Data Balita</h3>
+    <p class="modal-description">Lengkapi informasi balita di bawah ini.</p>
+
+    <form id="balitaForm">
+      <input type="hidden" id="editId">
+
+      <div class="form-group">
+        <label for="nama">Nama Lengkap Balita</label>
+        <input type="text" id="nama" required maxlength="100" placeholder="Masukkan nama balita">
+      </div>
+
+      <div class="form-group">
+        <label for="jk">Jenis Kelamin</label>
+        <select id="jk" required>
+          <option value="Laki-Laki">Laki-Laki</option>
+          <option value="Perempuan">Perempuan</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="tgl">Tanggal Lahir</label>
+        <input type="date" id="tgl" required>
+      </div>
+
+      <div class="form-group">
+        <label for="status">Status Gizi</label>
+        <select id="status" required>
+          <option value="Baik">Baik / Sehat</option>
+          <option value="Berisiko">Berisiko</option>
+          <option value="Stunting">Stunting</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="tutupModal()">Batal</button>
+        <button type="submit" class="btn-save"><i class="fa-solid fa-floppy-disk"></i> Simpan Data</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL DETAIL -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal-box">
+    <h3><i class="fa-solid fa-circle-info"></i> Detail Data Balita</h3>
+    <div id="detailContent"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="tutupDetail()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- AREA KHUSUS CETAK PDF -->
+<div id="printReport"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const auth = sessionStorage.getItem('sipkesmas_auth');
+if (auth !== 'true') {
+  window.location.href = 'index.html';
+}
+
+const currentUser = sessionStorage.getItem('sipkesmas_user');
+if (currentUser) {
+  document.getElementById('displayUserName').textContent = currentUser;
+  document.getElementById('userAvatar').textContent =
+    currentUser.trim().split(/\s+/).map(n => n[0]).join('').slice(0,2).toUpperCase();
+}
+
+function logout() {
+  if (confirm('Apakah Anda yakin ingin keluar?')) {
+    sessionStorage.clear();
+    window.location.href = 'index.html';
+  }
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+const STORAGE_KEY = 'sipkesmas_data_balita_v2';
+const contohData = [
+  {id:1,nama:'Siti Aisyah',jk:'Perempuan',tgl:'2023-03-12',status:'Baik'},
+  {id:2,nama:'Ahmad Fauzi',jk:'Laki-Laki',tgl:'2023-07-27',status:'Berisiko'},
+  {id:3,nama:'Rina Marlina',jk:'Perempuan',tgl:'2024-01-10',status:'Baik'},
+  {id:4,nama:'Dika Pratama',jk:'Laki-Laki',tgl:'2024-06-15',status:'Stunting'}
+];
+
+function muatData() {
+  try {
+    const tersimpan = localStorage.getItem(STORAGE_KEY);
+    if (tersimpan !== null) {
+      const parsed = JSON.parse(tersimpan);
+      return Array.isArray(parsed) ? parsed : [...contohData];
+    }
+  } catch (error) {
+    console.error('Data balita tidak dapat dibaca:', error);
+  }
+  return [...contohData];
+}
+
+let balita = muatData();
+let kategoriAktif = 'Semua';
+let giziChart = null;
+let growthChart = null;
+let toastTimer = null;
+
+function simpanData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(balita));
+    return true;
+  } catch (error) {
+    alert('Data gagal disimpan di browser.');
+    console.error(error);
+    return false;
+  }
+}
+
+function hitungUsia(tanggal) {
+  if (!tanggal) return '-';
+  const lahir = new Date(tanggal + 'T00:00:00');
+  const sekarang = new Date();
+  if (Number.isNaN(lahir.getTime()) || lahir > sekarang) return '-';
+
+  let tahun = sekarang.getFullYear() - lahir.getFullYear();
+  let bulan = sekarang.getMonth() - lahir.getMonth();
+  if (sekarang.getDate() < lahir.getDate()) bulan--;
+  if (bulan < 0) { tahun--; bulan += 12; }
+  if (tahun < 0) return '-';
+  if (tahun === 0 && bulan === 0) return Math.floor((sekarang - lahir) / 86400000) + ' hari';
+  if (tahun === 0) return bulan + ' bln';
+  return tahun + ' th ' + bulan + ' bln';
+}
+
+function formatTanggal(tanggal) {
+  if (!tanggal) return '-';
+  const d = new Date(tanggal + 'T00:00:00');
+  if (Number.isNaN(d.getTime())) return tanggal;
+  return d.toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[char]);
+}
+
+function tampilkanToast(pesan) {
+  const toast = document.getElementById('toast');
+  toast.textContent = pesan;
+  toast.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2800);
+}
+
+function initGrowthChart() {
+  const ctx = document.getElementById('growthChart');
+  if (!ctx || typeof Chart === 'undefined') return;
+  document.getElementById('tahunGrafik').textContent = 'Tahun ' + new Date().getFullYear();
+
+  growthChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'],
+      datasets: [
+        {
+          label: 'Berat Badan (kg)',
+          data: [8.1,8.4,8.6,8.8,9.0,9.2,9.4,9.5,9.7,9.9,10.0,10.2],
+          borderColor: '#2563eb',
+          backgroundColor: '#2563eb',
+          tension: 0.3,
+          pointRadius: 2
+        },
+        {
+          label: 'Tinggi Badan (cm)',
+          data: [72,73,74,75,76,77,78,79,80,81,82,83],
+          borderColor: '#059669',
+          backgroundColor: '#059669',
+          tension: 0.3,
+          pointRadius: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: { y: { beginAtZero: false } }
+    }
+  });
+}
+
+function perbaruiGrafikGizi(baik, risiko, stunting) {
+  const ctx = document.getElementById('giziChart');
+  if (!ctx || typeof Chart === 'undefined') return;
+
+  if (!giziChart) {
+    giziChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Baik', 'Berisiko', 'Stunting'],
+        datasets: [{
+          data: [baik, risiko, stunting],
+          backgroundColor: ['#059669', '#f59e0b', '#9333ea'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: { legend: { display: false } }
+      }
+    });
+  } else {
+    giziChart.data.datasets[0].data = [baik, risiko, stunting];
+    giziChart.update();
+  }
+}
+
+function perbaruiStatistik() {
+  const baik = balita.filter(b => b.status === 'Baik').length;
+  const risiko = balita.filter(b => b.status === 'Berisiko').length;
+  const stunting = balita.filter(b => b.status === 'Stunting').length;
+
+  document.getElementById('totalBalita').textContent = balita.length.toLocaleString('id-ID');
+  document.getElementById('totalBaik').textContent = baik.toLocaleString('id-ID');
+  document.getElementById('totalRisiko').textContent = risiko.toLocaleString('id-ID');
+  document.getElementById('totalStunting').textContent = stunting.toLocaleString('id-ID');
+
+  document.getElementById('donutTotal').textContent = balita.length.toLocaleString('id-ID');
+  document.getElementById('legendBaik').textContent = baik + ' balita';
+  document.getElementById('legendRisiko').textContent = risiko + ' balita';
+  document.getElementById('legendStunting').textContent = stunting + ' balita';
+
+  perbaruiGrafikGizi(baik, risiko, stunting);
+}
+
+function pilihKategori(kategori) {
+  kategoriAktif = kategori;
+  document.getElementById('giziFilter').value = kategori;
+  document.querySelectorAll('.stat-card').forEach(card => card.classList.remove('selected'));
+
+  const idKartu = { Semua:'cardSemua', Baik:'cardBaik', Berisiko:'cardRisiko', Stunting:'cardStunting' };
+  document.getElementById(idKartu[kategori]).classList.add('selected');
+
+  const judul = {
+    Semua:'Data Balita Terdaftar',
+    Baik:'Data Balita Sehat',
+    Berisiko:'Data Balita Berisiko',
+    Stunting:'Data Balita Stunting'
+  };
+  document.getElementById('judulTabel').textContent = judul[kategori];
+  renderTable();
+}
+
+function getFilteredData() {
+  const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+  const filter = document.getElementById('giziFilter').value;
+  return balita.filter(item => {
+    const cocokNama = item.nama.toLowerCase().includes(keyword);
+    const cocokStatus = filter === 'Semua' || item.status === filter;
+    return cocokNama && cocokStatus;
+  });
+}
+
+function renderTable() {
+  const body = document.getElementById('tableBody');
+  const hasil = getFilteredData();
+  body.innerHTML = '';
+
+  if (hasil.length === 0) {
+    body.innerHTML = `
+      <tr><td colspan="7" class="empty-row">
+        <i class="fa-solid fa-folder-open"></i><br>Tidak ada data balita yang sesuai.
+      </td></tr>`;
+    return;
+  }
+
+  hasil.forEach((item, index) => {
+    let badge = 'gizi-baik';
+    if (item.status === 'Berisiko') badge = 'gizi-risiko';
+    if (item.status === 'Stunting') badge = 'gizi-stunting';
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${index + 1}</td>
+      <td><strong>${escapeHTML(item.nama)}</strong></td>
+      <td>${escapeHTML(item.jk)}</td>
+      <td>${escapeHTML(formatTanggal(item.tgl))}</td>
+      <td>${escapeHTML(hitungUsia(item.tgl))}</td>
+      <td><span class="badge-gizi ${badge}">${escapeHTML(item.status)}</span></td>
+      <td>
+        <button type="button" class="btn-act btn-detail" onclick="lihatDetail(${item.id})"><i class="fa-solid fa-eye"></i> Detail</button>
+        <button type="button" class="btn-act btn-edit" onclick="bukaEdit(${item.id})"><i class="fa-solid fa-pen"></i> Edit</button>
+        <button type="button" class="btn-act btn-del" onclick="hapusData(${item.id})"><i class="fa-solid fa-trash"></i> Hapus</button>
+      </td>`;
+    body.appendChild(row);
+  });
+}
+
+function bukaTambah() {
+  document.getElementById('balitaForm').reset();
+  document.getElementById('editId').value = '';
+  document.getElementById('modalTitle').textContent = 'Tambah Data Balita';
+  document.getElementById('tgl').max = new Date().toISOString().split('T')[0];
+  document.getElementById('dataModal').style.display = 'flex';
+}
+
+function bukaEdit(id) {
+  const item = balita.find(b => b.id === id);
+  if (!item) return;
+  document.getElementById('editId').value = item.id;
+  document.getElementById('nama').value = item.nama;
+  document.getElementById('jk').value = item.jk;
+  document.getElementById('tgl').value = item.tgl;
+  document.getElementById('status').value = item.status;
+  document.getElementById('modalTitle').textContent = 'Edit Data Balita';
+  document.getElementById('tgl').max = new Date().toISOString().split('T')[0];
+  document.getElementById('dataModal').style.display = 'flex';
+}
+
+function tutupModal() {
+  document.getElementById('dataModal').style.display = 'none';
+}
+
+document.getElementById('balitaForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const idInput = document.getElementById('editId').value;
+  const nama = document.getElementById('nama').value.trim();
+  const jk = document.getElementById('jk').value;
+  const tgl = document.getElementById('tgl').value;
+  const status = document.getElementById('status').value;
+
+  if (!nama || !tgl) return alert('Nama dan tanggal lahir wajib diisi.');
+
+  const tanggalLahir = new Date(tgl + 'T00:00:00');
+  const hariIni = new Date();
+  hariIni.setHours(23,59,59,999);
+  if (tanggalLahir > hariIni) return alert('Tanggal lahir tidak boleh melebihi tanggal hari ini.');
+
+  if (idInput !== '') {
+    const index = balita.findIndex(b => b.id === Number(idInput));
+    if (index === -1) return;
+    balita[index] = { ...balita[index], nama, jk, tgl, status };
+    if (!simpanData()) return;
+    tampilkanToast('Data balita berhasil diperbarui.');
+  } else {
+    const idBaru = balita.length ? Math.max(...balita.map(b => Number(b.id) || 0)) + 1 : 1;
+    balita.push({ id: idBaru, nama, jk, tgl, status });
+    if (!simpanData()) { balita.pop(); return; }
+    tampilkanToast('Data balita berhasil ditambahkan.');
+  }
+
+  tutupModal();
+  perbaruiSemua();
+});
+
+function lihatDetail(id) {
+  const item = balita.find(b => b.id === id);
+  if (!item) return;
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-line"><strong>Nama Balita</strong>${escapeHTML(item.nama)}</div>
+    <div class="detail-line"><strong>Jenis Kelamin</strong>${escapeHTML(item.jk)}</div>
+    <div class="detail-line"><strong>Tanggal Lahir</strong>${escapeHTML(formatTanggal(item.tgl))}</div>
+    <div class="detail-line"><strong>Usia</strong>${escapeHTML(hitungUsia(item.tgl))}</div>
+    <div class="detail-line"><strong>Status Gizi</strong>${escapeHTML(item.status)}</div>`;
+  document.getElementById('detailModal').style.display = 'flex';
+}
+
+function tutupDetail() {
+  document.getElementById('detailModal').style.display = 'none';
+}
+
+function hapusData(id) {
+  const item = balita.find(b => b.id === id);
+  if (!item) return;
+  if (confirm('Yakin ingin menghapus data ' + item.nama + '?')) {
+    balita = balita.filter(b => b.id !== id);
+    simpanData();
+    perbaruiSemua();
+    tampilkanToast('Data balita berhasil dihapus.');
+  }
+}
+
+function cetakLaporanPDF(hanyaTerfilter = false) {
+  const sumber = hanyaTerfilter ? getFilteredData() : balita;
+  const area = document.getElementById('printReport');
+  const tanggal = new Date().toLocaleDateString('id-ID', {
+    day:'numeric', month:'long', year:'numeric'
+  });
+
+  const baik = sumber.filter(b => b.status === 'Baik').length;
+  const risiko = sumber.filter(b => b.status === 'Berisiko').length;
+  const stunting = sumber.filter(b => b.status === 'Stunting').length;
+
+  area.innerHTML = `
+    <h2>LAPORAN DATA BALITA - SIP-KESMAS</h2>
+    <p>Jenis: ${hanyaTerfilter ? 'Data Terfilter' : 'Seluruh Data'} | Dicetak: ${escapeHTML(tanggal)} | Total: ${sumber.length} balita</p>
+    <div class="summary-print">
+      <span>Baik: ${baik}</span>
+      <span>Berisiko: ${risiko}</span>
+      <span>Stunting: ${stunting}</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>Nama Balita</th>
+          <th>Jenis Kelamin</th>
+          <th>Tanggal Lahir</th>
+          <th>Usia</th>
+          <th>Status Gizi</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sumber.length ? sumber.map((item, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHTML(item.nama)}</td>
+            <td>${escapeHTML(item.jk)}</td>
+            <td>${escapeHTML(formatTanggal(item.tgl))}</td>
+            <td>${escapeHTML(hitungUsia(item.tgl))}</td>
+            <td>${escapeHTML(item.status)}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="6" style="text-align:center">Tidak ada data untuk dicetak.</td></tr>`}
+      </tbody>
+    </table>
+  `;
+  window.print();
+}
+
+function perbaruiSemua() {
+  perbaruiStatistik();
+  renderTable();
+}
+
+initGrowthChart();
+perbaruiSemua();
+</script>
+
+</body>
+</html>

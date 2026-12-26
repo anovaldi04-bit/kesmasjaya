@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Masyarakat - SIP-KESMAS</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#f1f5f9;color:#0f172a;display:flex;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.sidebar{width:240px;background:linear-gradient(180deg,#064e3b,#022c22);color:white;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:100;overflow-y:auto}
+.sidebar-brand{text-align:center;padding:22px 14px 16px;border-bottom:1px solid #ffffff20}
+.sidebar-logo{width:70px;height:70px;background:#fff;border-radius:50%;margin:0 auto 10px;padding:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sidebar-logo svg{width:100%;height:100%;display:block}
+.sidebar-brand h2{font-size:19px;font-weight:700}
+.sidebar-brand p{font-size:10px;color:#a7f3d0;line-height:1.5;margin-top:4px}
+.nav-menu{padding:14px 10px;flex:1}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 13px;color:#e2e8f0;text-decoration:none;font-size:12.5px;border-radius:10px;margin-bottom:4px;transition:.2s}
+.nav-item i{width:18px;text-align:center}
+.nav-item:hover{background:#ffffff18}
+.nav-item.active{background:linear-gradient(90deg,#10b981,#059669);font-weight:600;color:white}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#6ee7b7;padding:16px 13px 7px}
+.sidebar-footer{text-align:center;padding:16px 12px;font-style:italic;font-size:11px;color:#a7f3d0;border-top:1px solid #ffffff15}
+.main-content{flex:1;margin-left:240px;min-width:0}
+.topbar{min-height:72px;background:linear-gradient(100deg,#fff 35%,#d1fae5 75%,#047857 100%);display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 24px;box-shadow:0 2px 10px #00000008;position:sticky;top:0;z-index:90}
+.brand{display:flex;align-items:center;gap:11px}
+
+/* REVISI LOGO TOPBAR AGAR SAMA DENGAN SIDEBAR */
+.brand-icon{width:43px;height:43px;padding:2px;background:#ffffff;border-radius:50%;box-shadow:0 2px 8px rgba(6,78,59,0.14);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-icon svg{width:100%;height:100%;display:block}
+
+.brand-text strong{display:block;font-size:17px;color:#064e3b}
+.brand-text span{display:block;font-size:10.5px;color:#475569}
+.topbar-right{display:flex;align-items:center;gap:15px}
+.user-profile{display:flex;align-items:center;gap:9px}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:#d1fae5;color:#065f46;display:flex;align-items:center;justify-content:center;font-weight:700}
+.user-meta strong{display:block;font-size:12px}
+.user-meta span{font-size:10px;color:#64748b}
+.btn-logout{background:#065f46;color:white;border:0;padding:9px 12px;border-radius:8px;font-size:11px}
+.btn-logout:hover{background:#b91c1c}
+.content-wrapper{padding:22px 24px 35px}
+.page-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.page-title{display:flex;align-items:center;gap:12px}
+.page-title>i{font-size:31px;color:#065f46}
+.page-title h1{font-size:23px;font-weight:700}
+.page-title p{font-size:12px;color:#64748b;margin-top:3px}
+.breadcrumb{background:#e2e8f0;color:#334155;padding:8px 13px;border-radius:20px;font-size:11px;white-space:nowrap}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.stat-card{background:#fff;border:2px solid transparent;border-radius:14px;padding:16px;box-shadow:0 4px 14px #00000005;cursor:pointer;text-align:left;transition:.2s;width:100%;color:#0f172a}
+.stat-card:hover,.stat-card.selected{border-color:#10b981;transform:translateY(-2px);box-shadow:0 5px 15px #10b98120}
+.stat-top{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.stat-icon{width:43px;height:43px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px}
+.icon-green{background:#a7f3d0;color:#065f46}
+.icon-blue{background:#bae6fd;color:#0369a1}
+.icon-pink{background:#fbcfe8;color:#be185d}
+.icon-purple{background:#ddd6fe;color:#6d28d9}
+.stat-info span{display:block;font-size:11px;color:#475569}
+.stat-info strong{font-size:22px;font-weight:700}
+.stat-trend{font-size:10px;color:#64748b}
+.stat-trend b{color:#059669}
+.panel-card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px #00000005;margin-bottom:19px}
+.table-header{background:#065f46;color:white;padding:13px 17px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.table-header h3{font-size:13px;display:flex;align-items:center;gap:8px}
+.table-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search-box{background:white;border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.search-box i{color:#64748b;font-size:12px}
+.search-box input{border:none;outline:none;font-size:11px;width:175px;color:#0f172a}
+.filter-select{padding:8px 10px;border-radius:8px;border:1px solid #ffffff55;background:#047857;color:white;font-size:11px;outline:none}
+.filter-select option{background:white;color:#0f172a}
+.btn-add{background:#10b981;color:white;border:none;padding:9px 12px;border-radius:8px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:6px}
+.btn-add:hover{background:#059669}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap}
+thead{background:#d1fae5;color:#064e3b}
+th,td{padding:12px 13px;text-align:left;border-bottom:1px solid #f1f5f9}
+tbody tr:hover{background:#f8fafc}
+.badge-jk{padding:4px 8px;border-radius:20px;font-size:10px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.jk-p{background:#fce7f3;color:#be185d}
+.jk-l{background:#e0f2fe;color:#0369a1}
+.badge-aktif{background:#d1fae5;color:#065f46;padding:4px 8px;border-radius:20px;font-size:10px}
+.btn-act{border:none;padding:6px 8px;border-radius:6px;color:white;font-size:10px;margin:2px}
+.btn-detail{background:#0ea5e9}
+.btn-edit{background:#f59e0b}
+.btn-del{background:#ef4444}
+.btn-act:hover{filter:brightness(.9)}
+.empty-state{text-align:center;padding:28px;color:#64748b}
+.bottom-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.panel-header{background:#065f46;color:white;padding:12px 16px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel-body{padding:17px}
+.chart-wrap{height:260px;position:relative}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-btn{display:flex;align-items:center;gap:10px;padding:15px 12px;border-radius:11px;border:none;font-size:11px;font-weight:600;text-align:left}
+.q-green{background:#d1fae5;color:#065f46}
+.q-blue{background:#dbeafe;color:#1d4ed8}
+.q-purple{background:#ede9fe;color:#6d28d9}
+.q-teal{background:#ccfbf1;color:#0f766e}
+.quick-btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.modal-bg{display:none;position:fixed;inset:0;background:#0007;align-items:center;justify-content:center;z-index:200;padding:15px}
+.modal-box{background:white;width:100%;max-width:490px;max-height:90vh;overflow:auto;border-radius:16px;padding:23px;box-shadow:0 20px 50px #0003}
+.modal-box h3{margin-bottom:16px;color:#064e3b;font-size:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{margin-bottom:10px}
+.form-group label{display:block;font-size:11px;font-weight:600;margin-bottom:5px}
+.form-group input,.form-group select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;background:white}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.btn-cancel{background:#e2e8f0;border:none;padding:9px 14px;border-radius:8px}
+.btn-save{background:#059669;color:white;border:none;padding:9px 14px;border-radius:8px}
+.detail-list{display:grid;grid-template-columns:130px 1fr;gap:10px;font-size:12px}
+.detail-list span:nth-child(odd){color:#64748b}
+.toast{position:fixed;bottom:20px;right:20px;background:#064e3b;color:white;padding:12px 18px;border-radius:10px;font-size:12px;display:none;z-index:500;box-shadow:0 5px 20px #0002}
+@media(max-width:1150px){
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bottom-grid{grid-template-columns:1fr}
+ .content-wrapper{padding:18px}
+}
+@media(max-width:760px){
+ .sidebar{width:75px}
+ .sidebar-brand{padding:15px 5px}
+ .sidebar-logo{width:45px;height:45px}
+ .sidebar-brand h2{font-size:11px}
+ .sidebar-brand p,.nav-item span,.nav-label,.sidebar-footer{display:none}
+ .nav-item{justify-content:center;padding:13px 5px}
+ .nav-item i{font-size:16px}
+ .main-content{margin-left:75px}
+ .topbar{padding:10px;flex-wrap:wrap}
+ .brand-text strong{font-size:13px}
+ .brand-text span{font-size:9px}
+ .brand-icon{width:36px;height:36px}
+ .user-meta{display:none}
+ .content-wrapper{padding:12px}
+ .page-header{align-items:flex-start;flex-direction:column}
+ .page-title h1{font-size:19px}
+ .breadcrumb{font-size:10px}
+ .stats-grid{gap:8px}
+ .stat-card{padding:10px}
+ .stat-top{gap:7px}
+ .stat-icon{width:33px;height:33px;font-size:13px}
+ .stat-info strong{font-size:17px}
+ .stat-info span{font-size:10px}
+ .table-header{align-items:flex-start}
+ .table-tools{width:100%}
+ .search-box{flex:1;min-width:130px}
+ .search-box input{width:100%;min-width:0}
+ .form-grid{grid-template-columns:1fr}
+}
+@media print{
+ @page{size:A4 landscape;margin:12mm}
+ body{display:block;background:white;color:black}
+ body *{visibility:hidden!important}
+ #printReport,#printReport *{visibility:visible!important}
+ #printReport{display:block!important;position:absolute;left:0;top:0;width:100%;background:white;color:black}
+ #printReport h2{text-align:center;font-size:17px;margin-bottom:4px}
+ #printReport p{text-align:center;font-size:10px;margin-bottom:14px}
+ #printReport table{width:100%;font-size:9px;white-space:normal;border-collapse:collapse}
+ #printReport th,#printReport td{border:1px solid #777;padding:6px;color:black}
+ #printReport thead{background:#e5e7eb!important}
+}
+#printReport{display:none}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-logo">
+      <!-- Logo kesehatan SIP-KESMAS -->
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+        <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+        <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+        <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>SIP-KESMAS</h2>
+    <p>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</p>
+  </div>
+
+  <nav class="nav-menu">
+    <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+    <a href="data-masyarakat.html" class="nav-item active"><i class="fa-solid fa-users"></i><span>Data Masyarakat</span></a>
+    <a href="data-balita.html" class="nav-item"><i class="fa-solid fa-baby"></i><span>Data Balita</span></a>
+    <a href="data-ibu-hamil.html" class="nav-item"><i class="fa-solid fa-person-pregnant"></i><span>Data Ibu Hamil</span></a>
+    <a href="data-lansia.html" class="nav-item"><i class="fa-solid fa-person-cane"></i><span>Data Lansia</span></a>
+    <a href="data-penyakit.html" class="nav-item"><i class="fa-solid fa-circle-plus"></i><span>Data Penyakit</span></a>
+    <a href="kegiatan-kesehatan.html" class="nav-item"><i class="fa-solid fa-notes-medical"></i><span>Kegiatan Kesehatan</span></a>
+    <a href="edukasi-kesehatan.html" class="nav-item"><i class="fa-solid fa-book-medical"></i><span>Edukasi Kesehatan</span></a>
+    <a href="statistik-kesehatan.html" class="nav-item"><i class="fa-solid fa-chart-column"></i><span>Statistik Kesehatan</span></a>
+    <a href="laporan.html" class="nav-item"><i class="fa-solid fa-file-lines"></i><span>Laporan</span></a>
+
+    <div class="nav-label">Pengaturan</div>
+    <a href="manajemen-pengguna.html" class="nav-item"><i class="fa-solid fa-user-gear"></i><span>Manajemen Pengguna</span></a>
+    <a href="pengaturan-sistem.html" class="nav-item"><i class="fa-solid fa-gear"></i><span>Pengaturan Sistem</span></a>
+  </nav>
+
+  <div class="sidebar-footer">"Sehat Bersama,<br>Masyarakat Sejahtera"</div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+  <header class="topbar">
+    <div class="brand">
+      <!-- Logo topbar disamakan dengan logo sidebar -->
+      <div class="brand-icon">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+          <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+          <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+          <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>SIP-KESMAS</strong>
+        <span>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="user-profile">
+        <div class="user-avatar" id="userAvatar">AF</div>
+        <div class="user-meta">
+          <strong id="displayUserName">Arifatul Fuaida</strong>
+          <span>Administrator</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+      </button>
+    </div>
+  </header>
+
+  <div class="content-wrapper">
+    <div class="page-header">
+      <div class="page-title">
+        <i class="fa-solid fa-users"></i>
+        <div>
+          <h1>Data Masyarakat</h1>
+          <p>Kelola data masyarakat untuk mendukung pemantauan kesehatan.</p>
+        </div>
+      </div>
+      <div class="breadcrumb"><i class="fa-solid fa-house"></i> Beranda &gt; Data Masyarakat</div>
+    </div>
+
+    <!-- STATISTIK KLIK -->
+    <div class="stats-grid">
+      <button class="stat-card selected" data-stat="semua" onclick="pilihStat('semua',this)">
+        <div class="stat-top">
+          <div class="stat-icon icon-green"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-info"><span>Total Masyarakat</span><strong id="statTotal">0</strong></div>
+        </div>
+        <div class="stat-trend"><b><i class="fa-solid fa-arrow-up"></i> Data masyarakat</b></div>
+      </button>
+
+      <button class="stat-card" data-stat="Laki-Laki" onclick="pilihStat('Laki-Laki',this)">
+        <div class="stat-top">
+          <div class="stat-icon icon-blue"><i class="fa-solid fa-person"></i></div>
+          <div class="stat-info"><span>Laki-Laki</span><strong id="statLaki">0</strong></div>
+        </div>
+        <div class="stat-trend"><b><i class="fa-solid fa-mars"></i> Lihat data laki-laki</b></div>
+      </button>
+
+      <button class="stat-card" data-stat="Perempuan" onclick="pilihStat('Perempuan',this)">
+        <div class="stat-top">
+          <div class="stat-icon icon-pink"><i class="fa-solid fa-person-dress"></i></div>
+          <div class="stat-info"><span>Perempuan</span><strong id="statPerempuan">0</strong></div>
+        </div>
+        <div class="stat-trend"><b><i class="fa-solid fa-venus"></i> Lihat data perempuan</b></div>
+      </button>
+
+      <button class="stat-card" data-stat="kk" onclick="pilihStat('kk',this)">
+        <div class="stat-top">
+          <div class="stat-icon icon-purple"><i class="fa-solid fa-people-roof"></i></div>
+          <div class="stat-info"><span>Total KK</span><strong id="statKK">0</strong></div>
+        </div>
+        <div class="stat-trend"><b><i class="fa-solid fa-house"></i> Jumlah nomor KK</b></div>
+      </button>
+    </div>
+
+    <!-- TABEL MASYARAKAT -->
+    <section class="panel-card" id="tablePanel">
+      <div class="table-header">
+        <h3><i class="fa-solid fa-list"></i> Daftar Data Masyarakat</h3>
+        <div class="table-tools">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="searchInput" placeholder="Cari nama, NIK, alamat..." oninput="renderTable()">
+          </div>
+
+          <select class="filter-select" id="dusunFilter" onchange="renderTable()">
+            <option value="Semua">Semua Kecamatan</option>
+            <option value="">Semua Kecamatan</option>
+  <option value="Ciawigebang">Ciawigebang</option>
+  <option value="Cibeureum">Cibeureum</option>
+  <option value="Cibingbin">Cibingbin</option>
+  <option value="Cidahu">Cidahu</option>
+  <option value="Cigandamekar">Cigandamekar</option>
+  <option value="Cigugur">Cigugur</option>
+  <option value="Cilebak">Cilebak</option>
+  <option value="Cilimus">Cilimus</option>
+  <option value="Cimahi">Cimahi</option>
+  <option value="Ciniru">Ciniru</option>
+  <option value="Cipicung">Cipicung</option>
+  <option value="Ciwaru">Ciwaru</option>
+  <option value="Darma">Darma</option>
+  <option value="Garawangi">Garawangi</option>
+  <option value="Hantara">Hantara</option>
+  <option value="Jalaksana">Jalaksana</option>
+  <option value="Japara">Japara</option>
+  <option value="Kadugede">Kadugede</option>
+  <option value="Kalimanggis">Kalimanggis</option>
+  <option value="Karangkancana">Karangkancana</option>
+  <option value="Kramatmulya">Kramatmulya</option>
+  <option value="Kuningan">Kuningan</option>
+  <option value="Lebakwangi">Lebakwangi</option>
+  <option value="Luragung">Luragung</option>
+  <option value="Maleber">Maleber</option>
+  <option value="Mandirancan">Mandirancan</option>
+  <option value="Nusaherang">Nusaherang</option>
+  <option value="Pancalang">Pancalang</option>
+  <option value="Pasawahan">Pasawahan</option>
+  <option value="Selajambe">Selajambe</option>
+  <option value="Sindangagung">Sindangagung</option>
+  <option value="Subang">Subang</option>
+          </select>
+
+          <button class="btn-add" onclick="openModal()">
+            <i class="fa-solid fa-plus"></i> Tambah Data
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>NIK</th>
+              <th>Nama Lengkap</th>
+              <th>Jenis Kelamin</th>
+              <th>TTL</th>
+              <th>Dusun</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GRAFIK DAN CETAK LAPORAN -->
+    <div class="bottom-grid">
+      <section class="panel-card">
+        <div class="panel-header">
+          <span><i class="fa-solid fa-chart-column"></i> Grafik Penduduk per Dusun</span>
+          <span id="chartTotal">0 masyarakat</span>
+        </div>
+        <div class="panel-body">
+          <div class="chart-wrap">
+            <canvas id="pendudukChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-header">
+          <span><i class="fa-solid fa-file-pdf"></i> Laporan Data Masyarakat</span>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:12px;color:#64748b;line-height:1.8;margin-bottom:15px">
+            Cetak seluruh daftar data masyarakat ke kertas A4. Kamu juga bisa menyimpannya sebagai PDF melalui browser.
+          </p>
+          <button class="quick-btn q-green" style="width:100%;margin-bottom:10px" onclick="cetakLaporan()">
+            <i class="fa-solid fa-file-pdf fa-lg"></i>
+            <span>Cetak Laporan PDF<br><small>Daftar data masyarakat</small></span>
+          </button>
+          <button class="quick-btn q-blue" style="width:100%" onclick="cetakLaporan(true)">
+            <i class="fa-solid fa-print fa-lg"></i>
+            <span>Cetak Data yang Ditampilkan<br><small>Mengikuti pencarian dan filter</small></span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL TAMBAH / EDIT -->
+<div class="modal-bg" id="dataModal">
+  <div class="modal-box">
+    <h3 id="modalTitle">Tambah Data Masyarakat</h3>
+
+    <form id="dataForm">
+      <input type="hidden" id="editIndex" value="-1">
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="nik">NIK (16 digit)</label>
+          <input type="text" id="nik" maxlength="16" minlength="16" inputmode="numeric" pattern="[0-9]{16}" required placeholder="Masukkan 16 digit NIK">
+        </div>
+
+        <div class="form-group">
+          <label for="kk">Nomor KK (16 digit)</label>
+          <input type="text" id="kk" maxlength="16" minlength="16" inputmode="numeric" pattern="[0-9]{16}" required placeholder="Masukkan nomor KK">
+        </div>
+
+        <div class="form-group">
+          <label for="nama">Nama Lengkap</label>
+          <input type="text" id="nama" required placeholder="Nama lengkap">
+        </div>
+
+        <div class="form-group">
+          <label for="jk">Jenis Kelamin</label>
+          <select id="jk" required>
+            <option value="Laki-Laki">Laki-Laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ttl">Tempat, Tanggal Lahir</label>
+          <input type="text" id="ttl" required placeholder="Kuningan, 12-03-1995">
+        </div>
+
+        <div class="form-group">
+          <label for="kabupaten">Kabupaten</label>
+          <select id="kabupaten" required>
+            <option value="">Semua Kecamatan</option>
+  <option value="Ciawigebang">Ciawigebang</option>
+  <option value="Cibeureum">Cibeureum</option>
+  <option value="Cibingbin">Cibingbin</option>
+  <option value="Cidahu">Cidahu</option>
+  <option value="Cigandamekar">Cigandamekar</option>
+  <option value="Cigugur">Cigugur</option>
+  <option value="Cilebak">Cilebak</option>
+  <option value="Cilimus">Cilimus</option>
+  <option value="Cimahi">Cimahi</option>
+  <option value="Ciniru">Ciniru</option>
+  <option value="Cipicung">Cipicung</option>
+  <option value="Ciwaru">Ciwaru</option>
+  <option value="Darma">Darma</option>
+  <option value="Garawangi">Garawangi</option>
+  <option value="Hantara">Hantara</option>
+  <option value="Jalaksana">Jalaksana</option>
+  <option value="Japara">Japara</option>
+  <option value="Kadugede">Kadugede</option>
+  <option value="Kalimanggis">Kalimanggis</option>
+  <option value="Karangkancana">Karangkancana</option>
+  <option value="Kramatmulya">Kramatmulya</option>
+  <option value="Kuningan">Kuningan</option>
+  <option value="Lebakwangi">Lebakwangi</option>
+  <option value="Luragung">Luragung</option>
+  <option value="Maleber">Maleber</option>
+  <option value="Mandirancan">Mandirancan</option>
+  <option value="Nusaherang">Nusaherang</option>
+  <option value="Pancalang">Pancalang</option>
+  <option value="Pasawahan">Pasawahan</option>
+  <option value="Selajambe">Selajambe</option>
+  <option value="Sindangagung">Sindangagung</option>
+  <option value="Subang">Subang</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="alamat">Alamat</label>
+          <input type="text" id="alamat" required placeholder="Alamat lengkap">
+        </div>
+
+        <div class="form-group">
+          <label for="status">Status Penduduk</label>
+          <select id="status" required>
+            <option value="Aktif">Aktif</option>
+            <option value="Tidak Aktif">Tidak Aktif</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn-save"><i class="fa-solid fa-floppy-disk"></i> Simpan Data</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL DETAIL -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal-box">
+    <h3><i class="fa-solid fa-user"></i> Detail Masyarakat</h3>
+    <div class="detail-list" id="detailContent"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeDetail()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- AREA KHUSUS CETAK -->
+<div id="printReport"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================
+   LOGIN
+===================================== */
+if (sessionStorage.getItem('sipkesmas_auth') !== 'true') {
+  window.location.href = 'index.html';
+}
+
+const user = sessionStorage.getItem('sipkesmas_user');
+if (user) {
+  document.getElementById('displayUserName').textContent = user;
+  document.getElementById('userAvatar').textContent =
+    user.trim().split(/\s+/).map(n => n[0]).join('').substring(0, 2).toUpperCase();
+}
+
+function logout() {
+  if (confirm('Apakah kamu yakin ingin keluar?')) {
+    sessionStorage.clear();
+    window.location.href = 'index.html';
+  }
+}
+
+/* =====================================
+   DATA AWAL DEMO
+===================================== */
+const dataContoh = [
+  {nik:'3208011203950001',kk:'3208010101010001',nama:'Siti Aisyah',jk:'Perempuan',ttl:'Kuningan, 12-03-1995',dusun:'Dusun I',alamat:'Dusun I',status:'Aktif'},
+  {nik:'3208012707920002',kk:'3208010101010001',nama:'Budi Santoso',jk:'Laki-Laki',ttl:'Kuningan, 27-07-1992',dusun:'Dusun I',alamat:'Dusun I',status:'Aktif'},
+  {nik:'3208010511980003',kk:'3208010101010002',nama:'Rina Marlina',jk:'Perempuan',ttl:'Kuningan, 05-11-1998',dusun:'Dusun II',alamat:'Dusun II',status:'Aktif'},
+  {nik:'3208012001900004',kk:'3208010101010002',nama:'Agus Pratama',jk:'Laki-Laki',ttl:'Kuningan, 20-01-1990',dusun:'Dusun II',alamat:'Dusun II',status:'Aktif'},
+  {nik:'3208011406970005',kk:'3208010101010003',nama:'Dewi Lestari',jk:'Perempuan',ttl:'Kuningan, 14-06-1997',dusun:'Dusun III',alamat:'Dusun III',status:'Aktif'},
+  {nik:'3208010905880006',kk:'3208010101010004',nama:'Rudi Hermawan',jk:'Laki-Laki',ttl:'Kuningan, 09-05-1988',dusun:'Dusun IV',alamat:'Dusun IV',status:'Aktif'}
+];
+
+let warga;
+try {
+  const tersimpan = localStorage.getItem('sipkesmas_data_masyarakat');
+  warga = tersimpan ? JSON.parse(tersimpan) : dataContoh;
+  if (!Array.isArray(warga)) warga = [...dataContoh];
+} catch (error) {
+  warga = [...dataContoh];
+}
+
+let statAktif = 'semua';
+let chartPenduduk = null;
+let toastTimer = null;
+
+function simpanData() {
+  localStorage.setItem('sipkesmas_data_masyarakat', JSON.stringify(warga));
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[char]);
+}
+
+function formatAngka(n) {
+  return Number(n).toLocaleString('id-ID');
+}
+
+function notifikasi(pesan) {
+  const toast = document.getElementById('toast');
+  toast.textContent = pesan;
+  toast.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.style.display = 'none';
+  }, 2800);
+}
+
+/* =====================================
+   STATISTIK DINAMIS
+===================================== */
+function updateStats() {
+  const aktif = warga.filter(w => w.status === 'Aktif');
+
+  document.getElementById('statTotal').textContent = formatAngka(aktif.length);
+  document.getElementById('statLaki').textContent =
+    formatAngka(aktif.filter(w => w.jk === 'Laki-Laki').length);
+  document.getElementById('statPerempuan').textContent =
+    formatAngka(aktif.filter(w => w.jk === 'Perempuan').length);
+
+  const kkUnik = new Set(
+    aktif.map(w => String(w.kk || '').trim()).filter(Boolean)
+  );
+
+  document.getElementById('statKK').textContent = formatAngka(kkUnik.size);
+}
+
+/* =====================================
+   KARTU STATISTIK BISA DIKLIK
+===================================== */
+function pilihStat(kategori, tombol) {
+  statAktif = kategori;
+
+  document.querySelectorAll('.stat-card').forEach(card => {
+    card.classList.toggle('selected', card === tombol);
+  });
+
+  document.getElementById('dusunFilter').value = 'Semua';
+  document.getElementById('searchInput').value = '';
+
+  const panel = document.getElementById('tablePanel');
+  panel.scrollIntoView({behavior:'smooth', block:'start'});
+
+  renderTable();
+}
+
+/* =====================================
+   FILTER DAN TABEL
+===================================== */
+function getFilteredData() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const dusun = document.getElementById('dusunFilter').value;
+
+  return warga.filter(item => {
+    const cocokCari = [
+      item.nik, item.kk, item.nama, item.ttl,
+      item.dusun, item.alamat, item.jk, item.status
+    ].some(value => String(value || '').toLowerCase().includes(q));
+
+    const cocokDusun = dusun === 'Semua' || item.dusun === dusun;
+    const cocokStat = statAktif === 'semua' ||
+      (statAktif === 'kk'
+        ? Boolean(item.kk)
+        : item.jk === statAktif);
+
+    return cocokCari && cocokDusun && cocokStat;
+  });
+}
+
+function renderTable() {
+  const body = document.getElementById('tableBody');
+  const filtered = getFilteredData();
+
+  if (!filtered.length) {
+    body.innerHTML = `
+      <tr><td colspan="8" class="empty-state">
+        <i class="fa-solid fa-folder-open"></i><br>
+        Data masyarakat tidak ditemukan.
+      </td></tr>`;
+  } else {
+    body.innerHTML = filtered.map((item, idx) => {
+      const indexAsli = warga.indexOf(item);
+      const jkClass = item.jk === 'Perempuan' ? 'jk-p' : 'jk-l';
+      const jkIcon = item.jk === 'Perempuan' ? 'fa-venus' : 'fa-mars';
+
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHTML(item.nik)}</td>
+          <td><strong>${escapeHTML(item.nama)}</strong></td>
+          <td><span class="badge-jk ${jkClass}">
+            <i class="fa-solid ${jkIcon}"></i>
+            ${escapeHTML(item.jk)}
+          </span></td>
+          <td>${escapeHTML(item.ttl)}</td>
+          <td>${escapeHTML(item.dusun)}</td>
+          <td><span class="badge-aktif"
+            style="${item.status === 'Aktif' ? '' : 'background:#fee2e2;color:#991b1b'}">
+            ${escapeHTML(item.status)}
+          </span></td>
+          <td>
+            <button class="btn-act btn-detail" onclick="lihatDetail(${indexAsli})" title="Lihat detail">
+              <i class="fa-solid fa-eye"></i> Detail
+            </button>
+            <button class="btn-act btn-edit" onclick="editData(${indexAsli})" title="Edit data">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            <button class="btn-act btn-del" onclick="hapusData(${indexAsli})" title="Hapus data">
+              <i class="fa-solid fa-trash"></i> Hapus
+            </button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  updateStats();
+  updateChart();
+}
+
+/* =====================================
+   TAMBAH DAN EDIT DATA
+===================================== */
+function openModal(index = -1) {
+  document.getElementById('dataForm').reset();
+  document.getElementById('editIndex').value = index;
+  document.getElementById('modalTitle').textContent =
+    index === -1 ? 'Tambah Data Masyarakat' : 'Edit Data Masyarakat';
+
+  if (index !== -1) {
+    const item = warga[index];
+    if (!item) return;
+
+    document.getElementById('nik').value = item.nik || '';
+    document.getElementById('kk').value = item.kk || '';
+    document.getElementById('nama').value = item.nama || '';
+    document.getElementById('jk').value = item.jk || 'Laki-Laki';
+    document.getElementById('ttl').value = item.ttl || '';
+    document.getElementById('dusun').value = item.dusun || 'Dusun I';
+    document.getElementById('alamat').value = item.alamat || '';
+    document.getElementById('status').value = item.status || 'Aktif';
+  }
+
+  document.getElementById('dataModal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('dataModal').style.display = 'none';
+}
+
+function editData(index) {
+  openModal(index);
+}
+
+document.getElementById('dataForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const index = Number(document.getElementById('editIndex').value);
+  const nik = document.getElementById('nik').value.trim();
+  const kk = document.getElementById('kk').value.trim();
+
+  if (!/^\d{16}$/.test(nik) || !/^\d{16}$/.test(kk)) {
+    alert('NIK dan nomor KK harus terdiri dari 16 digit angka.');
+    return;
+  }
+
+  const duplikatNIK = warga.some((w, i) => w.nik === nik && i !== index);
+  if (duplikatNIK) {
+    alert('NIK tersebut sudah terdaftar. Silakan periksa kembali.');
+    return;
+  }
+
+  const dataBaru = {
+    nik,
+    kk,
+    nama: document.getElementById('nama').value.trim(),
+    jk: document.getElementById('jk').value,
+    ttl: document.getElementById('ttl').value.trim(),
+    dusun: document.getElementById('dusun').value,
+    alamat: document.getElementById('alamat').value.trim(),
+    status: document.getElementById('status').value
+  };
+
+  if (index === -1) {
+    warga.push(dataBaru);
+    notifikasi('Data masyarakat berhasil ditambahkan.');
+  } else {
+    warga[index] = dataBaru;
+    notifikasi('Data masyarakat berhasil diperbarui.');
+  }
+
+  simpanData();
+  closeModal();
+  renderTable();
+});
+
+/* =====================================
+   DETAIL DAN HAPUS
+===================================== */
+function lihatDetail(index) {
+  const item = warga[index];
+  if (!item) return;
+
+  const isi = [
+    ['NIK', item.nik],
+    ['Nomor KK', item.kk || '-'],
+    ['Nama Lengkap', item.nama],
+    ['Jenis Kelamin', item.jk],
+    ['Tempat, Tanggal Lahir', item.ttl],
+    ['Dusun', item.dusun],
+    ['Alamat', item.alamat || '-'],
+    ['Status', item.status]
+  ];
+
+  document.getElementById('detailContent').innerHTML = isi.map(([label, nilai]) =>
+    `<span>${escapeHTML(label)}</span><strong>${escapeHTML(nilai)}</strong>`
+  ).join('');
+
+  document.getElementById('detailModal').style.display = 'flex';
+}
+
+function closeDetail() {
+  document.getElementById('detailModal').style.display = 'none';
+}
+
+function hapusData(index) {
+  const item = warga[index];
+  if (!item) return;
+
+  if (confirm('Yakin ingin menghapus data ' + item.nama + '?')) {
+    warga.splice(index, 1);
+    simpanData();
+    renderTable();
+    notifikasi('Data masyarakat berhasil dihapus.');
+  }
+}
+
+/* =====================================
+   GRAFIK SESUAI DATA MASYARAKAT
+===================================== */
+function updateChart() {
+  const dusunList = ['Dusun I','Dusun II','Dusun III','Dusun IV'];
+
+  const laki = dusunList.map(d =>
+    warga.filter(w => w.dusun === d && w.jk === 'Laki-Laki' && w.status === 'Aktif').length
+  );
+
+  const perempuan = dusunList.map(d =>
+    warga.filter(w => w.dusun === d && w.jk === 'Perempuan' && w.status === 'Aktif').length
+  );
+
+  document.getElementById('chartTotal').textContent =
+    formatAngka(warga.filter(w => w.status === 'Aktif').length) + ' masyarakat aktif';
+
+  if (typeof Chart === 'undefined') return;
+
+  if (!chartPenduduk) {
+    chartPenduduk = new Chart(document.getElementById('pendudukChart'), {
+      type:'bar',
+      data:{
+        labels:dusunList,
+        datasets:[
+          {label:'Laki-Laki',data:laki,backgroundColor:'#0284c7',borderRadius:6},
+          {label:'Perempuan',data:perempuan,backgroundColor:'#db2777',borderRadius:6}
+        ]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        scales:{
+          y:{beginAtZero:true,ticks:{precision:0}}
+        }
+      }
+    });
+  } else {
+    chartPenduduk.data.datasets[0].data = laki;
+    chartPenduduk.data.datasets[1].data = perempuan;
+    chartPenduduk.update();
+  }
+}
+
+/* =====================================
+   CETAK LAPORAN
+===================================== */
+function cetakLaporan(hanyaTampil = false) {
+  const sumber = hanyaTampil ? getFilteredData() : warga;
+  const area = document.getElementById('printReport');
+  const tanggal = new Date().toLocaleDateString('id-ID', {
+    day:'numeric', month:'long', year:'numeric'
+  });
+
+  area.innerHTML = `
+    <h2>LAPORAN DATA MASYARAKAT - SIP-KESMAS</h2>
+    <p>Dicetak pada: ${escapeHTML(tanggal)} | Total data: ${formatAngka(sumber.length)}</p>
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>NIK</th>
+          <th>No. KK</th>
+          <th>Nama Lengkap</th>
+          <th>JK</th>
+          <th>TTL</th>
+          <th>Dusun</th>
+          <th>Alamat</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sumber.map((w, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHTML(w.nik)}</td>
+            <td>${escapeHTML(w.kk || '-')}</td>
+            <td>${escapeHTML(w.nama)}</td>
+            <td>${escapeHTML(w.jk)}</td>
+            <td>${escapeHTML(w.ttl)}</td>
+            <td>${escapeHTML(w.dusun)}</td>
+            <td>${escapeHTML(w.alamat || '-')}</td>
+            <td>${escapeHTML(w.status)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  window.print();
+}
+
+renderTable();
+</script>
+
+</body>
+</html>

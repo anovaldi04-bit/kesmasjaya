@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kegiatan Kesehatan - SIP-KESMAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      text-align: center;
+      padding: 20px 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-logo {
+      width: 66px;
+      height: 66px;
+      background: #ffffff;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sidebar-logo svg { width: 100%; height: 100%; display: block; }
+    .sidebar-brand h2 { font-size: 18px; font-weight: 700; }
+    .sidebar-brand p { font-size: 10px; color: #a7f3d0; line-height: 1.4; margin-top: 3px; }
+
+    .nav-menu { padding: 14px 10px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 13px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      transition: 0.2s;
+    }
+    .nav-item i { width: 18px; text-align: center; }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .nav-item.active {
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .nav-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6ee7b7;
+      padding: 14px 14px 6px;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      text-align: center;
+      padding: 16px 12px;
+      font-style: italic;
+      font-size: 11px;
+      color: #a7f3d0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* MAIN */
+    .main-content { flex: 1; margin-left: 240px; display: flex; flex-direction: column; min-width: 0; }
+
+    /* TOPBAR */
+    .topbar {
+      min-height: 70px;
+      background: linear-gradient(100deg, #ffffff 45%, #d1fae5 78%, #047857 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      gap: 12px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .brand-info { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      padding: 2px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(6, 78, 59, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo svg { width: 100%; height: 100%; display: block; }
+    .brand-text strong { display: block; font-size: 15px; color: #064e3b; line-height: 1.2; }
+    .brand-text span { display: block; font-size: 10.5px; color: #475569; }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; color: #ffffff; }
+    .user-profile { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #d1fae5; color: #064e3b;
+      display: flex; align-items: center; justify-content: center; font-weight: 700;
+    }
+    .user-meta strong { display: block; font-size: 12.5px; line-height: 1.2; }
+    .user-meta span { font-size: 10.5px; color: #d1fae5; }
+
+    .btn-logout {
+      background: #065f46;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff; padding: 7px 12px; border-radius: 8px;
+      font-size: 12px; cursor: pointer;
+    }
+    .btn-logout:hover { background: #ef4444; border-color: transparent; }
+
+    /* CONTENT */
+    .content-wrapper { padding: 20px 24px 36px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; }
+    .page-title { display: flex; align-items: center; gap: 12px; }
+    .page-title-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: #d1fae5; color: #065f46;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .page-title h1 { font-size: 22px; font-weight: 700; line-height: 1.2; }
+    .page-title p { font-size: 12.5px; color: #64748b; }
+
+    .breadcrumb {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* 4 STAT CARDS (BISA DIKLIK) */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat-card {
+      background: #ffffff;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      width: 100%;
+      transition: 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(6, 78, 59, 0.12); }
+    .stat-card.selected { border-color: #10b981; background: #f0fdf4; }
+    .stat-top { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+    .stat-icon {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .icon-green { background: #a7f3d0; color: #065f46; }
+    .icon-blue { background: #bae6fd; color: #0369a1; }
+    .icon-pink { background: #fbcfe8; color: #be185d; }
+    .icon-teal { background: #99f6e4; color: #0f766e; }
+    .stat-info span { display: block; font-size: 11.5px; color: #475569; }
+    .stat-info strong { font-size: 22px; font-weight: 700; }
+    .stat-trend { font-size: 11px; color: #64748b; }
+
+    /* MIDDLE GRID */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel-card {
+      background: #ffffff; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      display: flex; flex-direction: column;
+    }
+
+    .panel-header {
+      background: #065f46; color: #fff; padding: 11px 16px;
+      font-size: 13px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .panel-header a { color: #d1fae5; font-size: 11px; text-decoration: none; }
+    .panel-body { padding: 16px; flex: 1; }
+
+    .year-badge {
+      background: #047857;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; padding: 2px 10px; border-radius: 20px; font-size: 11px;
+    }
+
+    /* Calendar Swipeable */
+    .cal-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 12.5px; font-weight: 600; color: #0f172a;
+    }
+    .cal-nav-btn {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-weight: 700;
+    }
+    .cal-nav-btn:hover { background: #10b981; color: #fff; }
+    .cal-swipe-hint { font-size: 10px; color: #64748b; text-align: center; margin-bottom: 8px; }
+    .cal-viewport {
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+      cursor: grab;
+      border-radius: 10px;
+    }
+    .cal-viewport:active { cursor: grabbing; }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 11px;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .cal-day-name { font-weight: 600; color: #475569; padding-bottom: 4px; }
+    .cal-date {
+      padding: 6px 0; border-radius: 8px; color: #1e293b; position: relative; cursor: pointer;
+    }
+    .cal-date:hover { background: #e2e8f0; }
+    .cal-muted { color: #94a3b8; }
+    .cal-dot::after {
+      content: ""; width: 4px; height: 4px; background: #059669; border-radius: 50%;
+      position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+    }
+    .cal-active {
+      background: #059669; color: #ffffff; font-weight: 700;
+    }
+
+    /* Upcoming Events */
+    .upcoming-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid #f1f5f9;
+    }
+    .upcoming-item:last-child { border-bottom: none; }
+    .date-box {
+      background: #065f46; color: #fff; border-radius: 10px;
+      padding: 8px 10px; text-align: center; min-width: 54px; line-height: 1.15; flex-shrink: 0;
+    }
+    .date-box strong { font-size: 17px; display: block; }
+    .date-box span { font-size: 10px; }
+    .upcoming-info strong { display: block; font-size: 12.5px; color: #0f172a; }
+    .upcoming-info p { font-size: 11px; color: #475569; margin-top: 2px; }
+
+    /* BOTTOM GRID */
+    .bottom-grid { display: grid; grid-template-columns: 2.15fr 0.85fr; gap: 16px; }
+
+    .table-header {
+      background: #065f46; color: #ffffff; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .table-header h3 { font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+    .table-tools { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .search-box {
+      background: #ffffff; border-radius: 8px; padding: 5px 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .search-box i { color: #64748b; font-size: 12px; }
+    .search-box input { border: none; outline: none; font-size: 12px; width: 155px; }
+
+    .filter-select {
+      padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.4);
+      background: #047857; color: #fff; font-size: 11.5px; outline: none; cursor: pointer;
+    }
+
+    .btn-pdf {
+      background: #0284c7; color: #fff; border: none; padding: 6px 11px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-pdf:hover { background: #0369a1; }
+
+    .btn-add {
+      background: #10b981; color: #fff; border: none; padding: 6px 12px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-add:hover { background: #059669; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead { background: #d1fae5; color: #064e3b; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .badge-status {
+      padding: 3px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 600;
+    }
+    .badge-selesai { background: #d1fae5; color: #065f46; }
+    .badge-mendatang { background: #e0f2fe; color: #075985; }
+
+    .btn-act {
+      border: none; padding: 5px 8px; border-radius: 6px; color: #fff;
+      font-size: 11px; cursor: pointer; margin-right: 3px;
+    }
+    .btn-detail { background: #0ea5e9; }
+    .btn-edit { background: #f59e0b; }
+    .btn-del { background: #ef4444; }
+    .btn-act:hover { filter: brightness(0.92); }
+
+    .table-footer-bar {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .edu-banner {
+      background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px;
+      padding: 12px; margin-bottom: 10px; text-align: center;
+    }
+    .edu-banner i { font-size: 28px; color: #059669; margin-bottom: 6px; }
+    .edu-banner strong { display: block; font-size: 13px; color: #064e3b; line-height: 1.3; }
+    .edu-card p { font-size: 11.5px; color: #475569; line-height: 1.45; margin-bottom: 12px; }
+    .btn-edu {
+      width: 100%; background: #059669; color: #fff; border: none;
+      padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* MODAL */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      align-items: center; justify-content: center; z-index: 200; padding: 15px;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 470px; border-radius: 16px;
+      padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); max-height: 88vh; overflow-y: auto;
+    }
+    .modal-box h3 { margin-bottom: 14px; color: #064e3b; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .btn-cancel { background: #e2e8f0; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+    .detail-line { padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; }
+    .detail-line strong { display: inline-block; min-width: 130px; color: #475569; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #064e3b; color: #fff;
+      padding: 12px 17px; border-radius: 9px; font-size: 12px; display: none; z-index: 400;
+    }
+
+    /* PRINT / PDF */
+    #printReport { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { background: #fff; color: #000; }
+      body * { visibility: hidden !important; }
+      #printReport, #printReport * { visibility: visible !important; }
+      #printReport { display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
+      #printReport h2 { text-align: center; font-size: 17px; margin-bottom: 4px; }
+      #printReport p { text-align: center; font-size: 10px; margin-bottom: 12px; }
+      #printReport table { width: 100%; font-size: 10px; border-collapse: collapse; }
+      #printReport th, #printReport td { border: 1px solid #666; padding: 6px 8px; color: #000; }
+      #printReport thead { background: #e5e7eb !important; }
+    }
+
+    @media (max-width: 1200px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .mid-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+          <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+          <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+          <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>SIP-KESMAS</h2>
+      <p>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</p>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a href="data-masyarakat.html" class="nav-item"><i class="fa-solid fa-users"></i> Data Masyarakat</a>
+      <a href="data-balita.html" class="nav-item"><i class="fa-solid fa-baby"></i> Data Balita</a>
+      <a href="data-ibu-hamil.html" class="nav-item"><i class="fa-solid fa-person-pregnant"></i> Data Ibu Hamil</a>
+      <a href="data-lansia.html" class="nav-item"><i class="fa-solid fa-person-cane"></i> Data Lansia</a>
+      <a href="data-penyakit.html" class="nav-item"><i class="fa-solid fa-circle-plus"></i> Data Penyakit</a>
+      <a href="kegiatan-kesehatan.html" class="nav-item active"><i class="fa-solid fa-notes-medical"></i> Kegiatan Kesehatan</a>
+      <a href="edukasi-kesehatan.html" class="nav-item"><i class="fa-solid fa-book-medical"></i> Edukasi Kesehatan</a>
+      <a href="statistik-kesehatan.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Statistik Kesehatan</a>
+      <a href="laporan.html" class="nav-item"><i class="fa-solid fa-file-lines"></i> Laporan</a>
+
+      <div class="nav-label">Pengaturan</div>
+      <a href="manajemen-pengguna.html" class="nav-item"><i class="fa-solid fa-user-gear"></i> Manajemen Pengguna</a>
+      <a href="pengaturan-sistem.html" class="nav-item"><i class="fa-solid fa-gear"></i> Pengaturan Sistem</a>
+    </nav>
+
+    <div class="sidebar-footer">"Sehat Bersama,<br>Masyarakat Sejahtera"</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-info">
+          <div class="brand-logo">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+              <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+              <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+              <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <strong>SIP-KESMAS</strong>
+            <span>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar">AF</div>
+          <div class="user-meta">
+            <strong id="displayUserName">Arifatul Fuaida</strong>
+            <span>Administrator</span>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+      </div>
+    </header>
+
+    <div class="content-wrapper">
+      <div class="page-header">
+        <div class="page-title">
+          <div class="page-title-icon"><i class="fa-regular fa-calendar-check"></i></div>
+          <div>
+            <h1>Kegiatan Kesehatan</h1>
+            <p>Informasi kegiatan kesehatan di Desa/Kelurahan</p>
+          </div>
+        </div>
+        <div class="breadcrumb"><i class="fa-solid fa-house"></i> &gt; Kegiatan Kesehatan</div>
+      </div>
+
+      <!-- 4 STAT CARDS (BISA DIKLIK) -->
+      <div class="stats-grid">
+        <button type="button" class="stat-card selected" id="cardTotal" onclick="pilihStat('Total')">
+          <div class="stat-top">
+            <div class="stat-icon icon-green"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-info"><span>Total Kegiatan</span><strong id="statTotal">0</strong></div>
+          </div>
+          <div class="stat-trend">Sudah &amp; Akan Diselenggarakan</div>
+        </button>
+
+        <button type="button" class="stat-card" id="cardBulan" onclick="pilihStat('BulanIni')">
+          <div class="stat-top">
+            <div class="stat-icon icon-blue"><i class="fa-regular fa-calendar"></i></div>
+            <div class="stat-info"><span>Kegiatan Bulan Ini</span><strong id="statBulan">0</strong></div>
+          </div>
+          <div class="stat-trend" id="statBulanLabel">Klik untuk buka jadwal bulan ini</div>
+        </button>
+
+        <button type="button" class="stat-card" id="cardPeserta" onclick="pilihStat('Peserta')">
+          <div class="stat-top">
+            <div class="stat-icon icon-pink"><i class="fa-solid fa-user-check"></i></div>
+            <div class="stat-info"><span>Peserta</span><strong id="statPeserta">0</strong></div>
+          </div>
+          <div class="stat-trend">Klik untuk buka database peserta</div>
+        </button>
+
+        <button type="button" class="stat-card" id="cardCapaian" onclick="pilihStat('Capaian')">
+          <div class="stat-top">
+            <div class="stat-icon icon-teal"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="stat-info"><span>Tingkat Capaian</span><strong id="statCapaian">0%</strong></div>
+          </div>
+          <div class="stat-trend">Klik untuk buka daftar capaian</div>
+        </button>
+      </div>
+
+      <!-- MIDDLE GRID -->
+      <div class="mid-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <span><i class="fa-solid fa-chart-line"></i> Grafik Kegiatan Kesehatan</span>
+            <span class="year-badge">Tahun 2026</span>
+          </div>
+          <div class="panel-body">
+            <canvas id="activityChart" height="145"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><span><i class="fa-regular fa-calendar-days"></i> Kalender Kegiatan</span></div>
+          <div class="panel-body">
+            <div class="cal-top">
+              <button type="button" class="cal-nav-btn" onclick="geserBulan(-1)" aria-label="Bulan sebelumnya">&lt;</button>
+              <span id="calTitle">November 2026</span>
+              <button type="button" class="cal-nav-btn" onclick="geserBulan(1)" aria-label="Bulan berikutnya">&gt;</button>
+            </div>
+            <div class="cal-swipe-hint"><i class="fa-solid fa-arrows-left-right"></i> Geser kiri/kanan atau klik tanggal</div>
+            <div class="cal-viewport" id="calViewport">
+              <div class="cal-grid" id="calGrid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <span><i class="fa-solid fa-bell"></i> Kegiatan Mendatang</span>
+            <a href="#tablePanel">Lihat Semua &rarr;</a>
+          </div>
+          <div class="panel-body">
+            <div class="upcoming-item">
+              <div class="date-box"><strong>20</strong><span>Nov<br>2026</span></div>
+              <div class="upcoming-info">
+                <strong>Posyandu Balita</strong>
+                <p><i class="fa-solid fa-location-dot"></i> Dusun I</p>
+                <p><i class="fa-regular fa-clock"></i> 08.00 WIB - Selesai</p>
+              </div>
+            </div>
+            <div class="upcoming-item">
+              <div class="date-box"><strong>22</strong><span>Nov<br>2026</span></div>
+              <div class="upcoming-info">
+                <strong>Pemeriksaan Kesehatan Lansia</strong>
+                <p><i class="fa-solid fa-location-dot"></i> Balai Desa &bull; Puskesmas Luragung</p>
+                <p><i class="fa-regular fa-clock"></i> 08.00 WIB - Selesai</p>
+              </div>
+            </div>
+            <div class="upcoming-item">
+              <div class="date-box"><strong>25</strong><span>Nov<br>2026</span></div>
+              <div class="upcoming-info">
+                <strong>Penyuluhan PHBS</strong>
+                <p><i class="fa-solid fa-location-dot"></i> Dusun II</p>
+                <p><i class="fa-regular fa-clock"></i> 09.00 WIB - Selesai</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM GRID -->
+      <div class="bottom-grid">
+        <div class="panel-card" id="tablePanel">
+          <div class="table-header">
+            <h3><i class="fa-solid fa-list"></i> <span id="judulTabel">Data Kegiatan Kesehatan</span></h3>
+            <div class="table-tools">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Cari nama kegiatan..." onkeyup="renderTable()">
+              </div>
+              <select class="filter-select" id="modeFilter" onchange="pilihStat(this.value)">
+                <option value="Total">Semua Kegiatan</option>
+                <option value="BulanIni">Kegiatan Bulan Ini</option>
+              </select>
+              <button type="button" class="btn-pdf" onclick="cetakPDF()"><i class="fa-solid fa-file-pdf"></i> Cetak PDF</button>
+              <button type="button" class="btn-add" onclick="openModal()"><i class="fa-solid fa-plus"></i> Tambah Kegiatan</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Kegiatan</th>
+                  <th>Tanggal</th>
+                  <th>Lokasi</th>
+                  <th>Peserta</th>
+                  <th>Target</th>
+                  <th>Capaian</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer-bar">
+            <span id="infoJumlahData">Menampilkan 0 kegiatan</span>
+            <button type="button" class="btn-pdf" onclick="cetakPDF()"><i class="fa-solid fa-file-pdf"></i> Cetak Laporan PDF</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><span><i class="fa-solid fa-book-medical"></i> Informasi &amp; Edukasi</span></div>
+          <div class="panel-body edu-card">
+            <div class="edu-banner">
+              <i class="fa-solid fa-syringe"></i>
+              <strong>Pentingnya Imunisasi<br>untuk Anak</strong>
+            </div>
+            <p>Imunisasi membantu tubuh anak lebih kuat dan terhindar dari berbagai penyakit.</p>
+            <button type="button" class="btn-edu" onclick="alert('Pastikan jadwal imunisasi dasar lengkap sesuai buku KIA anak di Posyandu.')">Baca Selengkapnya &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT KEGIATAN -->
+  <div class="modal-bg" id="addModal">
+    <div class="modal-box">
+      <h3 id="modalTitle">Tambah Kegiatan Kesehatan</h3>
+      <form id="addForm">
+        <input type="hidden" id="editIndex" value="-1">
+        <div class="form-group">
+          <label for="nama">Nama Kegiatan</label>
+          <input type="text" id="nama" required placeholder="Contoh: Posyandu Remaja">
+        </div>
+        <div class="form-group">
+          <label for="tanggal">Tanggal (DD/MM/YYYY)</label>
+          <input type="text" id="tanggal" required placeholder="30/11/2026" pattern="\d{2}/\d{2}/\d{4}">
+        </div>
+        <div class="form-group">
+          <label for="lokasi">Lokasi</label>
+          <input type="text" id="lokasi" required placeholder="Balai Desa - Puskesmas Luragung">
+        </div>
+        <div class="form-group">
+          <label for="peserta">Jumlah Peserta</label>
+          <input type="number" id="peserta" required placeholder="100" min="1">
+        </div>
+        <div class="form-group">
+          <label for="target">Target Peserta</label>
+          <input type="number" id="target" required placeholder="100" min="1">
+        </div>
+        <div class="form-group">
+          <label for="status">Status Kegiatan</label>
+          <select id="status">
+            <option value="Akan Diselenggarakan">Akan Diselenggarakan</option>
+            <option value="Sudah Diselenggarakan">Sudah Diselenggarakan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="daftarPeserta">Daftar Nama Peserta (pisahkan koma)</label>
+          <input type="text" id="daftarPeserta" placeholder="Siti Aminah, Budi Santoso, Rina">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+          <button type="submit" class="btn-add">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL -->
+  <div class="modal-bg" id="detailModal">
+    <div class="modal-box">
+      <h3><i class="fa-solid fa-circle-info"></i> Detail Kegiatan</h3>
+      <div id="detailContent"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeDetail()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DATABASE PESERTA / CAPAIAN -->
+  <div class="modal-bg" id="infoModal">
+    <div class="modal-box">
+      <h3 id="infoModalTitle">Database</h3>
+      <div id="infoModalBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-pdf" onclick="cetakPDF()"><i class="fa-solid fa-file-pdf"></i> Cetak PDF</button>
+        <button type="button" class="btn-cancel" onclick="closeInfoModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printReport"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if (sessionStorage.getItem('sipkesmas_auth') !== 'true') {
+      window.location.href = 'index.html';
+    } else {
+      const user = sessionStorage.getItem('sipkesmas_user');
+      if (user) {
+        document.getElementById('displayUserName').textContent = user;
+        document.getElementById('userAvatar').textContent =
+          user.trim().split(/\s+/).map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      }
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = 'index.html';
+    }
+
+    const STORAGE_KEY = 'sipkesmas_kegiatan_kesehatan_v1';
+    const dataAwal = [
+      { nama: 'Posyandu Balita', tanggal: '20/11/2026', lokasi: 'Dusun I', peserta: 120, target: 120, status: 'Akan Diselenggarakan', daftarPeserta: ['Siti Aisyah', 'Rina Marlina', 'Yeni Susanti'] },
+      { nama: 'Pemeriksaan Kesehatan Lansia', tanggal: '22/11/2026', lokasi: 'Balai Desa (Puskesmas Luragung)', peserta: 85, target: 90, status: 'Akan Diselenggarakan', daftarPeserta: ['Sumarni', 'Karto', 'Mulyati'] },
+      { nama: 'Penyuluhan PHBS', tanggal: '25/11/2026', lokasi: 'Dusun II', peserta: 110, target: 110, status: 'Akan Diselenggarakan', daftarPeserta: ['Dede Nurhayati', 'Eka Fitriani', 'Asep Hidayat'] },
+      { nama: 'Imunisasi Balita', tanggal: '27/11/2026', lokasi: 'Posyandu', peserta: 95, target: 100, status: 'Sudah Diselenggarakan', daftarPeserta: ['Nadia Putri', 'Rizky Pratama'] },
+      { nama: 'Germas Sehat', tanggal: '29/11/2026', lokasi: 'Balai Desa', peserta: 150, target: 150, status: 'Sudah Diselenggarakan', daftarPeserta: ['Haji Maman', 'Ibu Yayah', 'Budi Santoso'] }
+    ];
+
+    let kegiatan;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      kegiatan = saved ? JSON.parse(saved) : [...dataAwal];
+      if (!Array.isArray(kegiatan)) kegiatan = [...dataAwal];
+    } catch {
+      kegiatan = [...dataAwal];
+    }
+
+    let modeAktif = 'Total';
+    let calYear = 2026;
+    let calMonth = 10; // 0-indexed: 10 = November
+    let selectedDay = 20;
+    let toastTimer = null;
+
+    const namaBulan = [
+      'Januari','Februari','Maret','April','Mei','Juni',
+      'Juli','Agustus','September','Oktober','November','Desember'
+    ];
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(kegiatan));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+    }
+
+    function escapeHTML(val) {
+      return String(val ?? '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
+    function parseTanggal(tgl) {
+      const parts = String(tgl || '').split('/');
+      if (parts.length !== 3) return null;
+      const d = Number(parts[0]);
+      const m = Number(parts[1]) - 1;
+      const y = Number(parts[2]);
+      if (Number.isNaN(d) || Number.isNaN(m) || Number.isNaN(y)) return null;
+      return { d, m, y };
+    }
+
+    function getKegiatanBulanIni() {
+      return kegiatan.filter(k => {
+        const p = parseTanggal(k.tanggal);
+        return p && p.y === calYear && p.m === calMonth;
+      });
+    }
+
+    function updateStats() {
+      const total = kegiatan.length;
+      const bulanIni = getKegiatanBulanIni().length;
+      const totalPeserta = kegiatan.reduce((s, k) => s + Number(k.peserta || 0), 0);
+      const totalTarget = kegiatan.reduce((s, k) => s + Number(k.target || k.peserta || 0), 0);
+      const capaian = totalTarget ? Math.min(100, Math.round((totalPeserta / totalTarget) * 100)) : 0;
+
+      document.getElementById('statTotal').textContent = total.toLocaleString('id-ID');
+      document.getElementById('statBulan').textContent = bulanIni.toLocaleString('id-ID');
+      document.getElementById('statBulanLabel').textContent = `${namaBulan[calMonth]} ${calYear} • Klik untuk buka`;
+      document.getElementById('statPeserta').textContent = totalPeserta.toLocaleString('id-ID');
+      document.getElementById('statCapaian').textContent = `${capaian}%`;
+    }
+
+    function pilihStat(tipe) {
+      document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('selected'));
+      if (tipe === 'Peserta') {
+        document.getElementById('cardPeserta').classList.add('selected');
+        bukaModalPeserta();
+        return;
+      }
+      if (tipe === 'Capaian') {
+        document.getElementById('cardCapaian').classList.add('selected');
+        bukaModalCapaian();
+        return;
+      }
+      modeAktif = tipe === 'BulanIni' ? 'BulanIni' : 'Total';
+      document.getElementById('modeFilter').value = modeAktif;
+      document.getElementById(modeAktif === 'BulanIni' ? 'cardBulan' : 'cardTotal').classList.add('selected');
+      document.getElementById('judulTabel').textContent = modeAktif === 'BulanIni'
+        ? `Data Kegiatan Kesehatan (${namaBulan[calMonth]} ${calYear})`
+        : 'Data Kegiatan Kesehatan (Semua Kegiatan)';
+      renderTable();
+      document.getElementById('tablePanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function bukaModalPeserta() {
+      document.getElementById('infoModalTitle').innerHTML = '<i class="fa-solid fa-user-check"></i> Database Peserta Kegiatan';
+      const rows = kegiatan.map((k, i) => {
+        const namaPeserta = Array.isArray(k.daftarPeserta) && k.daftarPeserta.length
+          ? k.daftarPeserta.join(', ')
+          : 'Terdaftar pada kegiatan';
+        return `
+          <div class="detail-line">
+            <strong>${i + 1}. ${escapeHTML(k.nama)}</strong>
+            ${Number(k.peserta).toLocaleString('id-ID')} orang<br>
+            <span style="font-size:11px;color:#64748b;">Contoh peserta: ${escapeHTML(namaPeserta)}</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('infoModalBody').innerHTML = rows || '<p>Belum ada data peserta.</p>';
+      document.getElementById('infoModal').style.display = 'flex';
+    }
+
+    function bukaModalCapaian() {
+      document.getElementById('infoModalTitle').innerHTML = '<i class="fa-solid fa-shield-halved"></i> Capaian Kegiatan Kesehatan';
+      const rows = kegiatan.map((k, i) => {
+        const target = Number(k.target || k.peserta || 1);
+        const pct = Math.min(100, Math.round((Number(k.peserta || 0) / target) * 100));
+        return `
+          <div class="detail-line">
+            <strong>${i + 1}. ${escapeHTML(k.nama)}</strong>
+            ${pct}% (${Number(k.peserta).toLocaleString('id-ID')} / ${target.toLocaleString('id-ID')} peserta) &mdash; <em>${escapeHTML(k.status || 'Akan Diselenggarakan')}</em>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('infoModalBody').innerHTML = rows || '<p>Belum ada data capaian.</p>';
+      document.getElementById('infoModal').style.display = 'flex';
+    }
+
+    function closeInfoModal() {
+      document.getElementById('infoModal').style.display = 'none';
+    }
+
+    function getFilteredData() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const base = modeAktif === 'BulanIni' ? getKegiatanBulanIni() : kegiatan;
+      return base.filter(item =>
+        item.nama.toLowerCase().includes(q) || item.lokasi.toLowerCase().includes(q)
+      );
+    }
+
+    function renderTable() {
+      const body = document.getElementById('tableBody');
+      const filtered = getFilteredData();
+      body.innerHTML = '';
+
+      if (!filtered.length) {
+        body.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:22px;color:#64748b;">Tidak ada data kegiatan yang sesuai.</td></tr>`;
+      } else {
+        filtered.forEach((item, idx) => {
+          const realIdx = kegiatan.indexOf(item);
+          const target = Number(item.target || item.peserta || 1);
+          const pct = Math.min(100, Math.round((Number(item.peserta || 0) / target) * 100));
+          const isDone = item.status === 'Sudah Diselenggarakan';
+          body.innerHTML += `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${escapeHTML(item.nama)}</strong></td>
+              <td>${escapeHTML(item.tanggal)}</td>
+              <td>${escapeHTML(item.lokasi)}</td>
+              <td>${Number(item.peserta).toLocaleString('id-ID')}</td>
+              <td>${target.toLocaleString('id-ID')}</td>
+              <td>${pct}%</td>
+              <td><span class="badge-status ${isDone ? 'badge-selesai' : 'badge-mendatang'}">${escapeHTML(item.status || 'Akan Diselenggarakan')}</span></td>
+              <td>
+                <button type="button" class="btn-act btn-detail" onclick="lihatDetail(${realIdx})"><i class="fa-solid fa-eye"></i> Detail</button>
+                <button type="button" class="btn-act btn-edit" onclick="openModal(${realIdx})"><i class="fa-solid fa-pen"></i> Edit</button>
+                <button type="button" class="btn-act btn-del" onclick="hapusData(${realIdx})"><i class="fa-solid fa-trash"></i> Hapus</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      document.getElementById('infoJumlahData').textContent =
+        `Menampilkan ${filtered.length} dari ${kegiatan.length} kegiatan`;
+      updateStats();
+    }
+
+    function openModal(index = -1) {
+      document.getElementById('addForm').reset();
+      document.getElementById('editIndex').value = index;
+      document.getElementById('modalTitle').textContent =
+        index === -1 ? 'Tambah Kegiatan Kesehatan' : 'Edit Kegiatan Kesehatan';
+
+      if (index !== -1 && kegiatan[index]) {
+        const k = kegiatan[index];
+        document.getElementById('nama').value = k.nama;
+        document.getElementById('tanggal').value = k.tanggal;
+        document.getElementById('lokasi').value = k.lokasi;
+        document.getElementById('peserta').value = k.peserta;
+        document.getElementById('target').value = k.target || k.peserta;
+        document.getElementById('status').value = k.status || 'Akan Diselenggarakan';
+        document.getElementById('daftarPeserta').value = Array.isArray(k.daftarPeserta) ? k.daftarPeserta.join(', ') : '';
+      }
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('addModal').style.display = 'none';
+    }
+
+    document.getElementById('addForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const index = Number(document.getElementById('editIndex').value);
+      const rawPeserta = document.getElementById('daftarPeserta').value
+        .split(',').map(s => s.trim()).filter(Boolean);
+
+      const payload = {
+        nama: document.getElementById('nama').value.trim(),
+        tanggal: document.getElementById('tanggal').value.trim(),
+        lokasi: document.getElementById('lokasi').value.trim(),
+        peserta: Number(document.getElementById('peserta').value),
+        target: Number(document.getElementById('target').value),
+        status: document.getElementById('status').value,
+        daftarPeserta: rawPeserta
+      };
+
+      if (index === -1) {
+        kegiatan.push(payload);
+        showToast('Kegiatan kesehatan berhasil ditambahkan.');
+      } else {
+        kegiatan[index] = payload;
+        showToast('Kegiatan kesehatan berhasil diperbarui.');
+      }
+
+      saveData();
+      closeModal();
+      renderCalendar();
+      renderTable();
+    });
+
+    function lihatDetail(index) {
+      const k = kegiatan[index];
+      if (!k) return;
+      const target = Number(k.target || k.peserta || 1);
+      const pct = Math.min(100, Math.round((Number(k.peserta || 0) / target) * 100));
+      document.getElementById('detailContent').innerHTML = `
+        <div class="detail-line"><strong>Nama Kegiatan</strong>${escapeHTML(k.nama)}</div>
+        <div class="detail-line"><strong>Tanggal</strong>${escapeHTML(k.tanggal)}</div>
+        <div class="detail-line"><strong>Lokasi</strong>${escapeHTML(k.lokasi)}</div>
+        <div class="detail-line"><strong>Peserta</strong>${Number(k.peserta).toLocaleString('id-ID')} / ${target.toLocaleString('id-ID')} (${pct}%)</div>
+        <div class="detail-line"><strong>Status</strong>${escapeHTML(k.status || 'Akan Diselenggarakan')}</div>
+      `;
+      document.getElementById('detailModal').style.display = 'flex';
+    }
+
+    function closeDetail() {
+      document.getElementById('detailModal').style.display = 'none';
+    }
+
+    function hapusData(index) {
+      const k = kegiatan[index];
+      if (!k) return;
+      if (confirm(`Hapus kegiatan ${k.nama}?`)) {
+        kegiatan.splice(index, 1);
+        saveData();
+        renderCalendar();
+        renderTable();
+        showToast('Kegiatan berhasil dihapus.');
+      }
+    }
+
+    function cetakPDF() {
+      const sumber = getFilteredData();
+      const area = document.getElementById('printReport');
+      const tanggal = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      area.innerHTML = `
+        <h2>LAPORAN KEGIATAN KESEHATAN - SIP-KESMAS</h2>
+        <p>Mode: ${modeAktif === 'BulanIni' ? `Bulan ${namaBulan[calMonth]} ${calYear}` : 'Semua Kegiatan'} | Dicetak: ${escapeHTML(tanggal)} | Jumlah: ${sumber.length} kegiatan</p>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Kegiatan</th>
+              <th>Tanggal</th>
+              <th>Lokasi</th>
+              <th>Peserta</th>
+              <th>Target</th>
+              <th>Capaian</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sumber.length ? sumber.map((k, i) => {
+              const target = Number(k.target || k.peserta || 1);
+              const pct = Math.min(100, Math.round((Number(k.peserta || 0) / target) * 100));
+              return `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td>${escapeHTML(k.nama)}</td>
+                  <td>${escapeHTML(k.tanggal)}</td>
+                  <td>${escapeHTML(k.lokasi)}</td>
+                  <td>${Number(k.peserta).toLocaleString('id-ID')}</td>
+                  <td>${target.toLocaleString('id-ID')}</td>
+                  <td>${pct}%</td>
+                  <td>${escapeHTML(k.status || 'Akan Diselenggarakan')}</td>
+                </tr>
+              `;
+            }).join('') : `<tr><td colspan="8" style="text-align:center">Tidak ada data untuk dicetak.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    /* KALENDER BISA DIGESER (SWIPE/DRAG) */
+    function renderCalendar() {
+      document.getElementById('calTitle').textContent = `${namaBulan[calMonth]} ${calYear}`;
+      const grid = document.getElementById('calGrid');
+      const daysName = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+      let html = daysName.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Senin = 0
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(calYear, calMonth, 0).getDate();
+
+      const eventDays = new Set(
+        kegiatan
+          .map(k => parseTanggal(k.tanggal))
+          .filter(p => p && p.y === calYear && p.m === calMonth)
+          .map(p => p.d)
+      );
+
+      for (let i = startOffset - 1; i >= 0; i--) {
+        html += `<div class="cal-date cal-muted">${prevMonthDays - i}</div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const hasDot = eventDays.has(day) ? 'cal-dot' : '';
+        const isActive = day === selectedDay ? 'cal-active' : '';
+        html += `<div class="cal-date ${hasDot} ${isActive}" onclick="pilihTanggal(${day})">${day}</div>`;
+      }
+
+      const totalCells = startOffset + daysInMonth;
+      const nextPad = (7 - (totalCells % 7)) % 7;
+      for (let n = 1; n <= nextPad; n++) {
+        html += `<div class="cal-date cal-muted">${n}</div>`;
+      }
+
+      grid.innerHTML = html;
+      updateStats();
+    }
+
+    function pilihTanggal(day) {
+      selectedDay = day;
+      renderCalendar();
+      const tglStr = `${String(day).padStart(2,'0')}/${String(calMonth + 1).padStart(2,'0')}/${calYear}`;
+      const cocok = kegiatan.filter(k => k.tanggal === tglStr);
+      if (cocok.length) {
+        showToast(`${tglStr}: ${cocok.map(c => c.nama).join(', ')}`);
+      }
+    }
+
+    function geserBulan(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+      if (calMonth > 11) { calMonth = 0; calYear += 1; }
+      selectedDay = 1;
+      const grid = document.getElementById('calGrid');
+      grid.style.transform = `translateX(${delta > 0 ? '-18px' : '18px'})`;
+      grid.style.opacity = '0.35';
+      setTimeout(() => {
+        renderCalendar();
+        grid.style.transform = 'translateX(0)';
+        grid.style.opacity = '1';
+        if (modeAktif === 'BulanIni') renderTable();
+      }, 110);
+    }
+
+    (function initSwipeCalendar() {
+      const vp = document.getElementById('calViewport');
+      let startX = 0;
+      let isDragging = false;
+
+      vp.addEventListener('pointerdown', (e) => {
+        startX = e.clientX;
+        isDragging = true;
+      });
+      vp.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        const diff = e.clientX - startX;
+        if (Math.abs(diff) > 45) {
+          geserBulan(diff < 0 ? 1 : -1);
+        }
+      });
+      vp.addEventListener('pointerleave', () => { isDragging = false; });
+    })();
+
+    // Grafik Kegiatan Kesehatan
+    new Chart(document.getElementById('activityChart'), {
+      type: 'line',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'],
+        datasets: [
+          {
+            label: 'Kegiatan',
+            data: [100, 108, 138, 125, 138, 162, 175, 155, 142, 148, 108, 95],
+            borderColor: '#059669',
+            backgroundColor: '#059669',
+            tension: 0.3,
+            pointRadius: 3
+          },
+          {
+            label: 'Peserta',
+            data: [62, 70, 92, 86, 95, 122, 128, 108, 105, 104, 72, 65],
+            borderColor: '#2563eb',
+            backgroundColor: '#2563eb',
+            tension: 0.3,
+            pointRadius: 3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } } },
+        scales: { y: { beginAtZero: true, max: 200, ticks: { stepSize: 50 } } }
+      }
+    });
+
+    renderCalendar();
+    renderTable();
+  </script>
+</body>
+</html>

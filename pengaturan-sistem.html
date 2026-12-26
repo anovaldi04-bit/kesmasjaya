@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan Sistem - SIP-KESMAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      text-align: center;
+      padding: 20px 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-logo {
+      width: 66px;
+      height: 66px;
+      background: #ffffff;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sidebar-logo svg { width: 100%; height: 100%; display: block; }
+    .sidebar-brand h2 { font-size: 18px; font-weight: 700; }
+    .sidebar-brand p { font-size: 10px; color: #a7f3d0; line-height: 1.4; margin-top: 3px; }
+
+    .nav-menu { padding: 14px 10px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 13px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      transition: 0.2s;
+    }
+    .nav-item i { width: 18px; text-align: center; }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .nav-item.active {
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .nav-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6ee7b7;
+      padding: 14px 14px 6px;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      text-align: center;
+      padding: 16px 12px;
+      font-style: italic;
+      font-size: 11px;
+      color: #a7f3d0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* MAIN */
+    .main-content { flex: 1; margin-left: 240px; display: flex; flex-direction: column; min-width: 0; }
+
+    /* TOPBAR */
+    .topbar {
+      min-height: 70px;
+      background: linear-gradient(100deg, #ffffff 45%, #d1fae5 78%, #047857 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      gap: 12px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .brand-info { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      padding: 2px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(6, 78, 59, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo svg { width: 100%; height: 100%; display: block; }
+    .brand-text strong { display: block; font-size: 15px; color: #064e3b; line-height: 1.2; }
+    .brand-text span { display: block; font-size: 10.5px; color: #475569; }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; color: #ffffff; }
+    .user-profile { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #d1fae5; color: #064e3b;
+      display: flex; align-items: center; justify-content: center; font-weight: 700;
+    }
+    .user-meta strong { display: block; font-size: 12.5px; line-height: 1.2; }
+    .user-meta span { font-size: 10.5px; color: #d1fae5; }
+
+    .btn-logout {
+      background: #065f46;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff; padding: 7px 12px; border-radius: 8px;
+      font-size: 12px; cursor: pointer;
+    }
+    .btn-logout:hover { background: #ef4444; border-color: transparent; }
+
+    /* CONTENT */
+    .content-wrapper { padding: 20px 24px 36px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    .page-title { display: flex; align-items: center; gap: 12px; }
+    .page-title-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: #d1fae5; color: #065f46;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .page-title h1 { font-size: 22px; font-weight: 700; line-height: 1.2; }
+    .page-title p { font-size: 12.5px; color: #64748b; }
+
+    .breadcrumb {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    /* LAYOUT */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .panel-card {
+      background: #ffffff; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+    .panel-header {
+      background: #065f46; color: #fff; padding: 11px 16px;
+      font-size: 13px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .panel-body { padding: 18px; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 13px; background: #fff;
+    }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* TOGGLE SWITCH */
+    .pref-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9;
+    }
+    .pref-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .pref-item strong { display: block; font-size: 12.5px; color: #0f172a; }
+    .pref-item span { display: block; font-size: 11px; color: #64748b; }
+
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #cbd5e1;
+      transition: 0.25s; border-radius: 24px;
+    }
+    .slider::before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #fff; transition: 0.25s; border-radius: 50%;
+    }
+    .switch input:checked + .slider { background: #059669; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* PREVIEW MINI */
+    .preview-box {
+      border: 1px dashed #94a3b8; border-radius: 12px; padding: 14px;
+      background: #f8fafc;
+    }
+    .preview-kop {
+      display: flex; align-items: center; gap: 12px;
+      border-bottom: 2px solid #065f46; padding-bottom: 10px; margin-bottom: 10px;
+    }
+    .preview-kop .mini-logo { width: 44px; height: 44px; flex-shrink: 0; }
+    .preview-kop strong { display: block; font-size: 13.5px; color: #064e3b; }
+    .preview-kop small { display: block; font-size: 11px; color: #475569; }
+    .preview-footer { font-size: 11.5px; font-style: italic; color: #059669; }
+
+    /* STORAGE METER */
+    .meter-track {
+      width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px;
+      overflow: hidden; margin: 8px 0 6px;
+    }
+    .meter-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #0284c7);
+      transition: width 0.3s ease;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      padding: 8px 14px; border-radius: 8px; border: none; font-size: 12.5px;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-blue { background: #0284c7; color: #fff; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: #dc2626; color: #fff; width: 100%; justify-content: center; margin-top: 10px; }
+
+    .info-row {
+      display: flex; justify-content: space-between; gap: 12px;
+      padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 12.5px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row span { color: #64748b; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #064e3b; color: #fff;
+      padding: 12px 17px; border-radius: 9px; font-size: 12px; display: none; z-index: 400;
+    }
+
+    @media (max-width: 1080px) { .settings-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) {
+      .sidebar { position: static; width: 100%; height: auto; }
+      body { flex-direction: column; }
+      .main-content { margin-left: 0; }
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+          <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+          <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+          <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>SIP-KESMAS</h2>
+      <p>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</p>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a href="data-masyarakat.html" class="nav-item"><i class="fa-solid fa-users"></i> Data Masyarakat</a>
+      <a href="data-balita.html" class="nav-item"><i class="fa-solid fa-baby"></i> Data Balita</a>
+      <a href="data-ibu-hamil.html" class="nav-item"><i class="fa-solid fa-person-pregnant"></i> Data Ibu Hamil</a>
+      <a href="data-lansia.html" class="nav-item"><i class="fa-solid fa-person-cane"></i> Data Lansia</a>
+      <a href="data-penyakit.html" class="nav-item"><i class="fa-solid fa-circle-plus"></i> Data Penyakit</a>
+      <a href="kegiatan-kesehatan.html" class="nav-item"><i class="fa-solid fa-notes-medical"></i> Kegiatan Kesehatan</a>
+      <a href="edukasi-kesehatan.html" class="nav-item"><i class="fa-solid fa-book-medical"></i> Edukasi Kesehatan</a>
+      <a href="statistik-kesehatan.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Statistik Kesehatan</a>
+      <a href="laporan.html" class="nav-item"><i class="fa-solid fa-file-lines"></i> Laporan</a>
+
+      <div class="nav-label">Pengaturan</div>
+      <a href="manajemen-pengguna.html" class="nav-item"><i class="fa-solid fa-user-gear"></i> Manajemen Pengguna</a>
+      <a href="pengaturan-sistem.html" class="nav-item active"><i class="fa-solid fa-gear"></i> Pengaturan Sistem</a>
+    </nav>
+
+    <div class="sidebar-footer" id="sidebarFooter">"Sehat Bersama,<br>Masyarakat Sejahtera"</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-info">
+          <div class="brand-logo">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+              <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+              <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+              <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <strong id="topbarBrandTitle">SIP-KESMAS</strong>
+            <span id="topbarBrandSub">Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar">AF</div>
+          <div class="user-meta">
+            <strong id="displayUserName">Arifatul Fuaida</strong>
+            <span>Administrator</span>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+      </div>
+    </header>
+
+    <div class="content-wrapper">
+      <div class="page-header">
+        <div class="page-title">
+          <div class="page-title-icon"><i class="fa-solid fa-gear"></i></div>
+          <div>
+            <h1>Pengaturan Sistem</h1>
+            <p>Konfigurasi identitas aplikasi, preferensi operasional, dan cadangan data browser</p>
+          </div>
+        </div>
+        <div class="breadcrumb"><i class="fa-solid fa-house"></i> &gt; Pengaturan Sistem</div>
+      </div>
+
+      <div class="settings-grid">
+        <!-- KOLOM KIRI -->
+        <div class="stack">
+          <div class="panel-card">
+            <div class="panel-header"><span><i class="fa-solid fa-sliders"></i> Identitas Aplikasi &amp; Wilayah</span></div>
+            <div class="panel-body">
+              <form id="settingsForm">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="appName">Nama Aplikasi</label>
+                    <input type="text" id="appName" value="SIP-KESMAS" oninput="updatePreview()">
+                  </div>
+                  <div class="form-group">
+                    <label for="appYear">Tahun Anggaran / Aktif</label>
+                    <select id="appYear" onchange="updatePreview()">
+                      <option value="2026">2026</option>
+                      <option value="2025">2025</option>
+                      <option value="2027">2027</option>
+                      <option value="2027">2028</option>
+                      <option value="2027">2029</option>
+                      <option value="2027">2030</option>
+                      <option value="2027">2031</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="appDesc">Deskripsi Singkat</label>
+                  <input type="text" id="appDesc" value="Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat" oninput="updatePreview()">
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="appWilayah">Wilayah Binaan</label>
+                   <select id="filterKecamatan" onchange="filterData()">
+  <option value="">Semua Kecamatan</option>
+  <option value="Ciawigebang">Ciawigebang</option>
+  <option value="Cibeureum">Cibeureum</option>
+  <option value="Cibingbin">Cibingbin</option>
+  <option value="Cidahu">Cidahu</option>
+  <option value="Cigandamekar">Cigandamekar</option>
+  <option value="Cigugur">Cigugur</option>
+  <option value="Cilebak">Cilebak</option>
+  <option value="Cilimus">Cilimus</option>
+  <option value="Cimahi">Cimahi</option>
+  <option value="Ciniru">Ciniru</option>
+  <option value="Cipicung">Cipicung</option>
+  <option value="Ciwaru">Ciwaru</option>
+  <option value="Darma">Darma</option>
+  <option value="Garawangi">Garawangi</option>
+  <option value="Hantara">Hantara</option>
+  <option value="Jalaksana">Jalaksana</option>
+  <option value="Japara">Japara</option>
+  <option value="Kadugede">Kadugede</option>
+  <option value="Kalimanggis">Kalimanggis</option>
+  <option value="Karangkancana">Karangkancana</option>
+  <option value="Kramatmulya">Kramatmulya</option>
+  <option value="Kuningan">Kuningan</option>
+  <option value="Lebakwangi">Lebakwangi</option>
+  <option value="Luragung">Luragung</option>
+  <option value="Maleber">Maleber</option>
+  <option value="Mandirancan">Mandirancan</option>
+  <option value="Nusaherang">Nusaherang</option>
+  <option value="Pancalang">Pancalang</option>
+  <option value="Pasawahan">Pasawahan</option>
+  <option value="Selajambe">Selajambe</option>
+  <option value="Sindangagung">Sindangagung</option>
+  <option value="Subang">Subang</option>
+</select>
+                  </div>
+                  <div class="form-group">
+                    <label for="appSigner">Penandatangan Laporan</label>
+                    <input type="text" id="appSigner" value="Arifatul Fuaidah" oninput="updatePreview()">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="appMotto">Motto Footer</label>
+                  <input type="text" id="appMotto" value="Sehat Bersama, Masyarakat Sejahtera" oninput="updatePreview()">
+                </div>
+
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-green"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button>
+                  <button type="button" class="btn btn-light" onclick="resetDefaultSettings()"><i class="fa-solid fa-rotate-left"></i> Reset Default</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header"><span><i class="fa-solid fa-toggle-on"></i> Preferensi Operasional</span></div>
+            <div class="panel-body">
+              <div class="pref-item">
+                <div>
+                  <strong>Konfirmasi Sebelum Hapus Data</strong>
+                  <span>Tampilkan dialog konfirmasi saat menghapus arsip, indikator, atau pengguna</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="prefConfirmDelete" checked onchange="savePrefs()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="pref-item">
+                <div>
+                  <strong>Format Tanggal Indonesia Lengkap</strong>
+                  <span>Tampilkan hari, tanggal, bulan, dan tahun pada dokumen laporan</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="prefFullDate" checked onchange="savePrefs()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="pref-item">
+                <div>
+                  <strong>Tampilkan 4 Dusun pada Grafik</strong>
+                  <span>Sertakan Dusun 1, Dusun 2, Dusun 3, dan Dusun 4 pada statistik</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="prefFourDusun" checked onchange="savePrefs()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN -->
+        <div class="stack">
+          <div class="panel-card">
+            <div class="panel-header"><span><i class="fa-solid fa-eye"></i> Pratinjau Kop &amp; Identitas</span></div>
+            <div class="panel-body">
+              <div class="preview-box">
+                <div class="preview-kop">
+                  <div class="mini-logo">
+                    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+                      <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+                      <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+                      <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <strong id="prevAppName">SIP-KESMAS</strong>
+                    <small id="prevAppDesc">Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</small>
+                    <small id="prevAppMeta">Desa Cibingbin, Kab. Kuningan • Tahun 2026 • Penandatangan: Arifatul Fuaidah</small>
+                  </div>
+                </div>
+                <div class="preview-footer" id="prevAppMotto">"Sehat Bersama, Masyarakat Sejahtera"</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header"><span><i class="fa-solid fa-database"></i> Backup &amp; Restore Data (JSON)</span></div>
+            <div class="panel-body">
+              <p style="font-size:12px;color:#475569;margin-bottom:10px;">
+                Unduh cadangan seluruh data lokal SIP-KESMAS (pengguna, arsip laporan, indikator, dan pengaturan) atau pulihkan dari berkas JSON.
+              </p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-blue" onclick="downloadBackup()"><i class="fa-solid fa-download"></i> Unduh Backup JSON</button>
+                <label class="btn btn-light" style="margin:0;">
+                  <i class="fa-solid fa-upload"></i> Restore JSON
+                  <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreBackup(this)">
+                </label>
+              </div>
+              <button type="button" class="btn btn-danger" onclick="clearAllLocalData()"><i class="fa-solid fa-trash"></i> Hapus Semua Data Lokal</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header"><span><i class="fa-solid fa-circle-info"></i> Informasi &amp; Kapasitas Sistem</span></div>
+            <div class="panel-body">
+              <div class="info-row"><span>Mode Aplikasi</span><strong>HTML / CSS / JS Statis</strong></div>
+              <div class="info-row"><span>Autentikasi</span><strong>Session Storage (Lokal)</strong></div>
+              <div class="info-row"><span>Penyimpanan</span><strong>localStorage Browser</strong></div>
+              <div class="info-row"><span>Pemakaian Data Lokal</span><strong id="storageUsageText">0 KB</strong></div>
+              <div class="meter-track"><div class="meter-fill" id="storageMeter"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if (sessionStorage.getItem('sipkesmas_auth') !== 'true') {
+      window.location.href = 'index.html';
+    } else {
+      const user = sessionStorage.getItem('sipkesmas_user');
+      if (user) {
+        document.getElementById('displayUserName').textContent = user;
+        document.getElementById('userAvatar').textContent =
+          user.trim().split(/\s+/).map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      }
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = 'index.html';
+    }
+
+    const SETTINGS_KEY = 'sipkesmas_settings_v1';
+    const PREFS_KEY = 'sipkesmas_prefs_v1';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+    }
+
+    const defaultSettings = {
+      appName: 'SIP-KESMAS',
+      appYear: '2026',
+      appDesc: 'Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat',
+      appWilayah: 'Desa Cibingbin, Kab. Kuningan',
+      appSigner: 'Arifatul Fuaidah',
+      appMotto: 'Sehat Bersama, Masyarakat Sejahtera'
+    };
+
+    function loadSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        const cfg = { ...defaultSettings, ...s };
+        document.getElementById('appName').value = cfg.appName;
+        document.getElementById('appYear').value = cfg.appYear;
+        document.getElementById('appDesc').value = cfg.appDesc;
+        document.getElementById('appWilayah').value = cfg.appWilayah;
+        document.getElementById('appSigner').value = cfg.appSigner;
+        document.getElementById('appMotto').value = cfg.appMotto;
+      } catch {}
+      updatePreview();
+    }
+
+    function updatePreview() {
+      const name = document.getElementById('appName').value.trim() || 'SIP-KESMAS';
+      const year = document.getElementById('appYear').value;
+      const desc = document.getElementById('appDesc').value.trim();
+      const wilayah = document.getElementById('appWilayah').value.trim();
+      const signer = document.getElementById('appSigner').value.trim();
+      const motto = document.getElementById('appMotto').value.trim();
+
+      document.getElementById('topbarBrandTitle').textContent = name;
+      document.getElementById('topbarBrandSub').textContent = desc;
+      document.getElementById('prevAppName').textContent = name;
+      document.getElementById('prevAppDesc').textContent = desc;
+      document.getElementById('prevAppMeta').textContent = `${wilayah} • Tahun ${year} • Penandatangan: ${signer}`;
+      document.getElementById('prevAppMotto').textContent = `"${motto}"`;
+      document.getElementById('sidebarFooter').innerHTML = `"${motto.replace(/,\s*/g, ',<br>')}"`;
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const payload = {
+        appName: document.getElementById('appName').value.trim(),
+        appYear: document.getElementById('appYear').value,
+        appDesc: document.getElementById('appDesc').value.trim(),
+        appWilayah: document.getElementById('appWilayah').value.trim(),
+        appSigner: document.getElementById('appSigner').value.trim(),
+        appMotto: document.getElementById('appMotto').value.trim()
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
+      updatePreview();
+      calcStorageMeter();
+      showToast('Pengaturan sistem berhasil disimpan.');
+    });
+
+    function resetDefaultSettings() {
+      localStorage.removeItem(SETTINGS_KEY);
+      loadSettings();
+      calcStorageMeter();
+      showToast('Pengaturan dikembalikan ke bawaan.');
+    }
+
+    function loadPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+        document.getElementById('prefConfirmDelete').checked = p.confirmDelete !== false;
+        document.getElementById('prefFullDate').checked = p.fullDate !== false;
+        document.getElementById('prefFourDusun').checked = p.fourDusun !== false;
+      } catch {}
+    }
+
+    function savePrefs() {
+      const p = {
+        confirmDelete: document.getElementById('prefConfirmDelete').checked,
+        fullDate: document.getElementById('prefFullDate').checked,
+        fourDusun: document.getElementById('prefFourDusun').checked
+      };
+      localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+      calcStorageMeter();
+      showToast('Preferensi diperbarui.');
+    }
+
+    function calcStorageMeter() {
+      let bytes = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        const v = localStorage.getItem(k) || '';
+        bytes += (k.length + v.length) * 2;
+      }
+      const kb = (bytes / 1024).toFixed(1);
+      const pct = Math.min(100, Math.max(4, (bytes / (5 * 1024 * 1024)) * 100));
+      document.getElementById('storageUsageText').textContent = `${kb} KB / 5 MB`;
+      document.getElementById('storageMeter').style.width = `${pct}%`;
+    }
+
+    function downloadBackup() {
+      const dump = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k.startsWith('sipkesmas_')) dump[k] = localStorage.getItem(k);
+      }
+      const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-sip-kesmas-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh.');
+    }
+
+    function restoreBackup(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        try {
+          const obj = JSON.parse(String(reader.result || '{}'));
+          Object.keys(obj).forEach(k => {
+            if (k.startsWith('sipkesmas_')) localStorage.setItem(k, obj[k]);
+          });
+          loadSettings();
+          loadPrefs();
+          calcStorageMeter();
+          showToast('Data berhasil dipulihkan dari JSON.');
+        } catch {
+          showToast('File JSON tidak valid.');
+        }
+        input.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllLocalData() {
+      if (!confirm('Hapus semua data lokal SIP-KESMAS di browser ini?')) return;
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k.startsWith('sipkesmas_')) keys.push(k);
+      }
+      keys.forEach(k => localStorage.removeItem(k));
+      loadSettings();
+      loadPrefs();
+      calcStorageMeter();
+      showToast('Semua data lokal SIP-KESMAS telah dihapus.');
+    }
+
+    loadSettings();
+    loadPrefs();
+    calcStorageMeter();
+  </script>
+</body>
+</html>

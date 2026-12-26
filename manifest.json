@@ -1,0 +1,26 @@
+{
+  "name": "SIP-KESMAS - Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat",
+  "short_name": "SIP-KESMAS",
+  "description": "Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat Desa Cibingbin, Kabupaten Kuningan",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f1f5f9",
+  "theme_color": "#065f46",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "./logo-kesmas.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo-kesmas.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

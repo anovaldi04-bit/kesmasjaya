@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Penyakit - SIP-KESMAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      text-align: center;
+      padding: 20px 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-logo {
+      width: 66px;
+      height: 66px;
+      background: #ffffff;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sidebar-logo svg { width: 100%; height: 100%; display: block; }
+    .sidebar-brand h2 { font-size: 18px; font-weight: 700; }
+    .sidebar-brand p { font-size: 10px; color: #a7f3d0; line-height: 1.4; margin-top: 3px; }
+
+    .nav-menu { padding: 14px 10px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 13px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      transition: 0.2s;
+    }
+    .nav-item i { width: 18px; text-align: center; }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .nav-item.active {
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .nav-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6ee7b7;
+      padding: 14px 14px 6px;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      text-align: center;
+      padding: 16px 12px;
+      font-style: italic;
+      font-size: 11px;
+      color: #a7f3d0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* MAIN */
+    .main-content { flex: 1; margin-left: 240px; display: flex; flex-direction: column; min-width: 0; }
+
+    /* TOPBAR */
+    .topbar {
+      min-height: 70px;
+      background: linear-gradient(100deg, #ffffff 45%, #d1fae5 78%, #047857 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      gap: 12px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .brand-info { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      padding: 2px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(6, 78, 59, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo svg { width: 100%; height: 100%; display: block; }
+    .brand-text strong { display: block; font-size: 15px; color: #064e3b; line-height: 1.2; }
+    .brand-text span { display: block; font-size: 10.5px; color: #475569; }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; color: #ffffff; }
+    .user-profile { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #d1fae5; color: #064e3b;
+      display: flex; align-items: center; justify-content: center; font-weight: 700;
+    }
+    .user-meta strong { display: block; font-size: 12.5px; line-height: 1.2; }
+    .user-meta span { font-size: 10.5px; color: #d1fae5; }
+
+    .btn-logout {
+      background: #065f46;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff; padding: 7px 12px; border-radius: 8px;
+      font-size: 12px; cursor: pointer;
+    }
+    .btn-logout:hover { background: #ef4444; border-color: transparent; }
+
+    /* CONTENT */
+    .content-wrapper { padding: 20px 24px 36px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; }
+    .page-title { display: flex; align-items: center; gap: 12px; }
+    .page-title-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: #d1fae5; color: #065f46;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .page-title h1 { font-size: 22px; font-weight: 700; line-height: 1.2; }
+    .page-title p { font-size: 12.5px; color: #64748b; }
+
+    .breadcrumb {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* 4 STAT CARDS (BISA DIKLIK) */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat-card {
+      background: #ffffff;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      width: 100%;
+      transition: 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(6, 78, 59, 0.12); }
+    .stat-card.selected { border-color: #10b981; background: #f0fdf4; }
+    .stat-top { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+    .stat-icon {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .icon-green { background: #a7f3d0; color: #065f46; }
+    .icon-blue { background: #bae6fd; color: #0369a1; }
+    .icon-pink { background: #fbcfe8; color: #be185d; }
+    .icon-orange { background: #fde68a; color: #b45309; }
+    .stat-info span { display: block; font-size: 11.5px; color: #475569; }
+    .stat-info strong { font-size: 21px; font-weight: 700; }
+    .stat-trend { font-size: 11px; color: #64748b; }
+    .stat-trend b { color: #059669; }
+
+    /* MIDDLE GRID */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel-card {
+      background: #ffffff; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      display: flex; flex-direction: column;
+    }
+
+    .panel-header {
+      background: #065f46; color: #fff; padding: 11px 16px;
+      font-size: 13px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .panel-body { padding: 16px; flex: 1; }
+
+    .year-badge {
+      background: #047857;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; padding: 2px 10px; border-radius: 20px; font-size: 11px;
+    }
+
+    /* Donut */
+    .donut-wrap {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 100%;
+    }
+    .donut-box { width: 134px; height: 134px; position: relative; margin: 0 auto; }
+    .donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    .donut-center strong { font-size: 18px; color: #0f172a; line-height: 1.1; }
+    .donut-center span { font-size: 9px; color: #64748b; }
+    .donut-legend { font-size: 11px; }
+    .legend-item { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+
+    /* Dusun Switch */
+    .dusun-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .dusun-btn {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .dusun-btn.active { background: #059669; color: #ffffff; border-color: #059669; }
+
+    /* BOTTOM GRID */
+    .bottom-grid { display: grid; grid-template-columns: 2.25fr 0.75fr; gap: 16px; }
+
+    .table-header {
+      background: #065f46; color: #ffffff; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .table-header h3 { font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+    .table-tools { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .search-box {
+      background: #ffffff; border-radius: 8px; padding: 5px 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .search-box i { color: #64748b; font-size: 12px; }
+    .search-box input { border: none; outline: none; font-size: 12px; width: 155px; }
+
+    .filter-select {
+      padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.4);
+      background: #047857; color: #fff; font-size: 11.5px; outline: none; cursor: pointer;
+    }
+
+    .btn-pdf {
+      background: #0284c7; color: #fff; border: none; padding: 6px 10px;
+      border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-pdf:hover { background: #0369a1; }
+
+    .btn-pdf-alt {
+      background: #0f766e; color: #fff; border: none; padding: 6px 10px;
+      border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-pdf-alt:hover { background: #115e59; }
+
+    .btn-add {
+      background: #10b981; color: #fff; border: none; padding: 6px 12px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-add:hover { background: #059669; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead { background: #d1fae5; color: #064e3b; }
+    th, td { padding: 10px 11px; text-align: left; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .badge-menular {
+      background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 20px; font-size: 10.5px; font-weight: 600;
+    }
+    .badge-nonmenular {
+      background: #e0f2fe; color: #075985; padding: 2px 8px; border-radius: 20px; font-size: 10.5px; font-weight: 600;
+    }
+    .badge-aktif {
+      background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 20px; font-size: 10.5px; font-weight: 600;
+    }
+    .badge-sembuh {
+      background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 20px; font-size: 10.5px; font-weight: 600;
+    }
+
+    .btn-act {
+      border: none; padding: 5px 8px; border-radius: 6px; color: #fff;
+      font-size: 11px; cursor: pointer; margin-right: 3px;
+    }
+    .btn-detail { background: #0ea5e9; }
+    .btn-edit { background: #f59e0b; }
+    .btn-del { background: #ef4444; }
+    .btn-act:hover { filter: brightness(0.92); }
+
+    .table-footer-bar {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .pdf-quick-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .edu-banner {
+      background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px;
+      padding: 12px; margin-bottom: 12px; text-align: center;
+    }
+    .edu-banner i { font-size: 28px; color: #dc2626; margin-bottom: 6px; }
+    .edu-banner strong { display: block; font-size: 13px; color: #0f172a; line-height: 1.3; }
+    .edu-card p { font-size: 11.5px; color: #475569; line-height: 1.45; margin-bottom: 12px; }
+    .btn-edu {
+      width: 100%; background: #059669; color: #fff; border: none;
+      padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* MODAL */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      align-items: center; justify-content: center; z-index: 200; padding: 15px;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 450px; border-radius: 16px;
+      padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .modal-box h3 { margin-bottom: 14px; color: #064e3b; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .btn-cancel { background: #e2e8f0; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+    .detail-line { padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; }
+    .detail-line strong { display: inline-block; min-width: 135px; color: #475569; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #064e3b; color: #fff;
+      padding: 12px 17px; border-radius: 9px; font-size: 12px; display: none; z-index: 400;
+    }
+
+    /* PRINT / PDF */
+    #printReport { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { background: #fff; color: #000; }
+      body * { visibility: hidden !important; }
+      #printReport, #printReport * { visibility: visible !important; }
+      #printReport { display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
+      #printReport h2 { text-align: center; font-size: 17px; margin-bottom: 4px; }
+      #printReport p { text-align: center; font-size: 10px; margin-bottom: 12px; }
+      #printReport table { width: 100%; font-size: 10px; border-collapse: collapse; }
+      #printReport th, #printReport td { border: 1px solid #666; padding: 6px 8px; color: #000; }
+      #printReport thead { background: #e5e7eb !important; }
+    }
+
+    @media (max-width: 1200px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .mid-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+          <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+          <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+          <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>SIP-KESMAS</h2>
+      <p>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</p>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a href="data-masyarakat.html" class="nav-item"><i class="fa-solid fa-users"></i> Data Masyarakat</a>
+      <a href="data-balita.html" class="nav-item"><i class="fa-solid fa-baby"></i> Data Balita</a>
+      <a href="data-ibu-hamil.html" class="nav-item"><i class="fa-solid fa-person-pregnant"></i> Data Ibu Hamil</a>
+      <a href="data-lansia.html" class="nav-item"><i class="fa-solid fa-person-cane"></i> Data Lansia</a>
+      <a href="data-penyakit.html" class="nav-item active"><i class="fa-solid fa-circle-plus"></i> Data Penyakit</a>
+      <a href="kegiatan-kesehatan.html" class="nav-item"><i class="fa-solid fa-notes-medical"></i> Kegiatan Kesehatan</a>
+      <a href="edukasi-kesehatan.html" class="nav-item"><i class="fa-solid fa-book-medical"></i> Edukasi Kesehatan</a>
+      <a href="statistik-kesehatan.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Statistik Kesehatan</a>
+      <a href="laporan.html" class="nav-item"><i class="fa-solid fa-file-lines"></i> Laporan</a>
+
+      <div class="nav-label">Pengaturan</div>
+      <a href="manajemen-pengguna.html" class="nav-item"><i class="fa-solid fa-user-gear"></i> Manajemen Pengguna</a>
+      <a href="pengaturan-sistem.html" class="nav-item"><i class="fa-solid fa-gear"></i> Pengaturan Sistem</a>
+    </nav>
+
+    <div class="sidebar-footer">"Sehat Bersama,<br>Masyarakat Sejahtera"</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-info">
+          <div class="brand-logo">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="100" cy="100" r="91" fill="white" stroke="#0B4A6F" stroke-width="10"/>
+              <path d="M72 42 H102 A6 6 0 0 1 108 48 V78 H134 A6 6 0 0 1 140 84 V108 H108 V142 A6 6 0 0 1 102 148 H72 A6 6 0 0 1 66 142 V108 H38 A6 6 0 0 1 32 102 V84 A6 6 0 0 1 38 78 H66 V48 A6 6 0 0 1 72 42 Z" fill="#0B4A6F"/>
+              <path d="M126 164 C126 164 84 136 84 106 C84 91 96 81 109 81 C117 81 123 86 126 91 C129 86 135 81 143 81 C156 81 168 91 168 106 C168 136 126 164 126 164 Z" fill="#10A37F"/>
+              <path d="M84 114 H104 L112 96 L123 130 L133 106 L140 116 H156" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <strong>SIP-KESMAS</strong>
+            <span>Sistem Informasi Pelayanan dan Pemantauan Kesehatan Masyarakat</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar">AF</div>
+          <div class="user-meta">
+            <strong id="displayUserName">Arifatul Fuaida</strong>
+            <span>Administrator</span>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+      </div>
+    </header>
+
+    <div class="content-wrapper">
+      <div class="page-header">
+        <div class="page-title">
+          <div class="page-title-icon"><i class="fa-solid fa-square-plus"></i></div>
+          <div>
+            <h1>Data Penyakit</h1>
+            <p>Informasi data penyakit yang terdapat di masyarakat Desa/Kelurahan</p>
+          </div>
+        </div>
+        <div class="breadcrumb"><i class="fa-solid fa-house"></i> &gt; Data Penyakit</div>
+      </div>
+
+      <!-- 4 STAT CARDS (BISA DIKLIK) -->
+      <div class="stats-grid">
+        <button type="button" class="stat-card selected" id="cardTotal" onclick="pilihKategori('Total')">
+          <div class="stat-top">
+            <div class="stat-icon icon-green"><i class="fa-solid fa-stethoscope"></i></div>
+            <div class="stat-info"><span>Total Kasus Penyakit</span><strong id="statTotal">0</strong></div>
+          </div>
+          <div class="stat-trend"><b>&uarr; Database Total</b> &bull; Klik untuk buka</div>
+        </button>
+
+        <button type="button" class="stat-card" id="cardTerbanyak" onclick="pilihKategori('Terbanyak')">
+          <div class="stat-top">
+            <div class="stat-icon icon-blue"><i class="fa-solid fa-virus"></i></div>
+            <div class="stat-info"><span>Penyakit Terbanyak</span><strong id="statTerbanyak">-</strong></div>
+          </div>
+          <div class="stat-trend" id="statTerbanyakSub">Klik untuk buka database</div>
+        </button>
+
+        <button type="button" class="stat-card" id="cardAktif" onclick="pilihKategori('Aktif')">
+          <div class="stat-top">
+            <div class="stat-icon icon-pink"><i class="fa-solid fa-user-injured"></i></div>
+            <div class="stat-info"><span>Penderita Aktif</span><strong id="statAktif">0</strong></div>
+          </div>
+          <div class="stat-trend"><b>&uarr; Database Aktif</b> &bull; Klik untuk buka</div>
+        </button>
+
+        <button type="button" class="stat-card" id="cardMenular" onclick="pilihKategori('Menular')">
+          <div class="stat-top">
+            <div class="stat-icon icon-orange"><i class="fa-solid fa-shield-virus"></i></div>
+            <div class="stat-info"><span>Penyakit Menular</span><strong id="statMenular">0</strong></div>
+          </div>
+          <div class="stat-trend"><b>&uarr; Database Menular</b> &bull; Klik untuk buka</div>
+        </button>
+      </div>
+
+      <!-- MIDDLE GRID -->
+      <div class="mid-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <span><i class="fa-solid fa-chart-line"></i> Grafik Kasus Penyakit</span>
+            <span class="year-badge">Tahun 2026</span>
+          </div>
+          <div class="panel-body">
+            <canvas id="diseaseLineChart" height="145"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><span><i class="fa-solid fa-chart-pie"></i> Persentase Penyakit</span></div>
+          <div class="panel-body">
+            <div class="donut-wrap">
+              <div class="donut-box">
+                <canvas id="diseaseDonutChart"></canvas>
+                <div class="donut-center">
+                  <strong id="donutTotal">0</strong>
+                  <span>Total Kasus</span>
+                </div>
+              </div>
+              <div class="donut-legend" id="donutLegend"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><span><i class="fa-solid fa-bullhorn"></i> Penyakit Berdasarkan Dusun</span></div>
+          <div class="panel-body">
+            <div class="dusun-switch">
+              <button type="button" class="dusun-btn active" id="btnDusun1" onclick="switchDusun(1)">Dusun I</button>
+              <button type="button" class="dusun-btn" id="btnDusun2" onclick="switchDusun(2)">Dusun II</button>
+            </div>
+            <canvas id="dusunDiseaseChart" height="150"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM GRID -->
+      <div class="bottom-grid">
+        <div class="panel-card" id="tablePanel">
+          <div class="table-header">
+            <h3><i class="fa-solid fa-list"></i> <span id="judulTabel">Data Penyakit Terbaru (Total Kasus)</span></h3>
+            <div class="table-tools">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Cari penyakit, penderita..." onkeyup="renderTable()">
+              </div>
+              <select class="filter-select" id="kategoriFilter" onchange="syncKategoriFromSelect()">
+                <option value="Total">Total Kasus</option>
+                <option value="Terbanyak">Penyakit Terbanyak</option>
+                <option value="Aktif">Penderita Aktif</option>
+                <option value="Menular">Penyakit Menular</option>
+              </select>
+              <button type="button" class="btn-pdf" onclick="cetakPDF(kategoriAktif)"><i class="fa-solid fa-file-pdf"></i> Cetak PDF</button>
+              <button type="button" class="btn-add" onclick="openModal()"><i class="fa-solid fa-plus"></i> Tambah Data</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Penyakit</th>
+                  <th>Nama Penderita</th>
+                  <th>Dusun</th>
+                  <th>Jumlah Kasus</th>
+                  <th>Persentase</th>
+                  <th>Jenis</th>
+                  <th>Status</th>
+                  <th>Keterangan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer-bar">
+            <span id="infoJumlahData">Menampilkan 0 data</span>
+            <div class="pdf-quick-group">
+              <button type="button" class="btn-pdf" onclick="cetakPDF('Total')"><i class="fa-solid fa-file-pdf"></i> PDF Total</button>
+              <button type="button" class="btn-pdf-alt" onclick="cetakPDF('Terbanyak')"><i class="fa-solid fa-file-pdf"></i> PDF Terbanyak</button>
+              <button type="button" class="btn-pdf-alt" onclick="cetakPDF('Aktif')"><i class="fa-solid fa-file-pdf"></i> PDF Aktif</button>
+              <button type="button" class="btn-pdf" onclick="cetakPDF('Menular')"><i class="fa-solid fa-file-pdf"></i> PDF Menular</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><span><i class="fa-solid fa-notes-medical"></i> Informasi &amp; Edukasi</span></div>
+          <div class="panel-body edu-card">
+            <div class="edu-banner">
+              <i class="fa-solid fa-mosquito"></i>
+              <strong>Waspada DBD<br>di Musim Hujan</strong>
+            </div>
+            <p>Lakukan 3M Plus untuk mencegah Demam Berdarah serta deteksi dini ISPA dan TBC.</p>
+            <button type="button" class="btn-edu" onclick="alert('3M Plus: Menguras, Menutup, Memanfaatkan kembali limbah, serta mencegah gigitan nyamuk.')">Baca Selengkapnya &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT DATA -->
+  <div class="modal-bg" id="addModal">
+    <div class="modal-box">
+      <h3 id="modalTitle">Tambah Data Penyakit</h3>
+      <form id="addForm">
+        <input type="hidden" id="editIndex" value="-1">
+        <div class="form-group">
+          <label for="nama">Nama Penyakit</label>
+          <input type="text" id="nama" required placeholder="Contoh: Influenza (ILI)">
+        </div>
+        <div class="form-group">
+          <label for="penderita">Nama Penderita</label>
+          <input type="text" id="penderita" required placeholder="Nama lengkap penderita">
+        </div>
+        <div class="form-group">
+          <label for="kabupaten">Kabupaten</label>
+          <select id="kecamatan">
+            <option value="">Semua Kecamatan</option>
+  <option value="Ciawigebang">Ciawigebang</option>
+  <option value="Cibeureum">Cibeureum</option>
+  <option value="Cibingbin">Cibingbin</option>
+  <option value="Cidahu">Cidahu</option>
+  <option value="Cigandamekar">Cigandamekar</option>
+  <option value="Cigugur">Cigugur</option>
+  <option value="Cilebak">Cilebak</option>
+  <option value="Cilimus">Cilimus</option>
+  <option value="Cimahi">Cimahi</option>
+  <option value="Ciniru">Ciniru</option>
+  <option value="Cipicung">Cipicung</option>
+  <option value="Ciwaru">Ciwaru</option>
+  <option value="Darma">Darma</option>
+  <option value="Garawangi">Garawangi</option>
+  <option value="Hantara">Hantara</option>
+  <option value="Jalaksana">Jalaksana</option>
+  <option value="Japara">Japara</option>
+  <option value="Kadugede">Kadugede</option>
+  <option value="Kalimanggis">Kalimanggis</option>
+  <option value="Karangkancana">Karangkancana</option>
+  <option value="Kramatmulya">Kramatmulya</option>
+  <option value="Kuningan">Kuningan</option>
+  <option value="Lebakwangi">Lebakwangi</option>
+  <option value="Luragung">Luragung</option>
+  <option value="Maleber">Maleber</option>
+  <option value="Mandirancan">Mandirancan</option>
+  <option value="Nusaherang">Nusaherang</option>
+  <option value="Pancalang">Pancalang</option>
+  <option value="Pasawahan">Pasawahan</option>
+  <option value="Selajambe">Selajambe</option>
+  <option value="Sindangagung">Sindangagung</option>
+  <option value="Subang">Subang</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="jumlah">Jumlah Kasus</label>
+          <input type="number" id="jumlah" required placeholder="50" min="1">
+        </div>
+        <div class="form-group">
+          <label for="jenis">Jenis Penyakit</label>
+          <select id="jenis">
+            <option value="Menular">Menular</option>
+            <option value="Tidak Menular">Tidak Menular</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select id="status">
+            <option value="Aktif">Aktif</option>
+            <option value="Sembuh">Sembuh</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="ket">Keterangan</label>
+          <input type="text" id="ket" required placeholder="Deskripsi singkat penyakit">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+          <button type="submit" class="btn-add">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL -->
+  <div class="modal-bg" id="detailModal">
+    <div class="modal-box">
+      <h3><i class="fa-solid fa-circle-info"></i> Detail Kasus Penyakit</h3>
+      <div id="detailContent"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeDetail()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printReport"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if (sessionStorage.getItem('sipkesmas_auth') !== 'true') {
+      window.location.href = 'index.html';
+    } else {
+      const user = sessionStorage.getItem('sipkesmas_user');
+      if (user) {
+        document.getElementById('displayUserName').textContent = user;
+        document.getElementById('userAvatar').textContent =
+          user.trim().split(/\s+/).map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      }
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = 'index.html';
+    }
+
+    const STORAGE_KEY = 'sipkesmas_data_penyakit_v1';
+    const dataAwal = [
+      { nama: 'ISPA', penderita: 'Asep Hidayat', dusun: 'Dusun I', jumlah: 407, jenis: 'Menular', status: 'Aktif', ket: 'Infeksi saluran pernapasan akut' },
+      { nama: 'Diare', penderita: 'Nadia Putri', dusun: 'Dusun I', jumlah: 254, jenis: 'Menular', status: 'Aktif', ket: 'Infeksi saluran pencernaan' },
+      { nama: 'Demam Berdarah (DBD)', penderita: 'Rizky Pratama', dusun: 'Dusun II', jumlah: 176, jenis: 'Menular', status: 'Aktif', ket: 'Penyakit menular vektor nyamuk' },
+      { nama: 'Hipertensi', penderita: 'Haji Maman', dusun: 'Dusun I', jumlah: 151, jenis: 'Tidak Menular', status: 'Aktif', ket: 'Tekanan darah tinggi kronis' },
+      { nama: 'Diabetes Melitus', penderita: 'Ibu Yayah', dusun: 'Dusun II', jumlah: 84, jenis: 'Tidak Menular', status: 'Aktif', ket: 'Kadar gula darah tinggi' },
+      { nama: 'Gastritis / Maag', penderita: 'Dewi Sartika', dusun: 'Dusun I', jumlah: 68, jenis: 'Tidak Menular', status: 'Sembuh', ket: 'Peradangan lambung' },
+      { nama: 'Influenza (ILI)', penderita: 'Budi Santoso', dusun: 'Dusun II', jumlah: 52, jenis: 'Menular', status: 'Aktif', ket: 'Infeksi virus saluran napas musiman' },
+      { nama: 'Tuberkulosis (TBC)', penderita: 'Dedi Kurniawan', dusun: 'Dusun I', jumlah: 31, jenis: 'Menular', status: 'Aktif', ket: 'Infeksi bakteri paru (dalam pengobatan)' },
+      { nama: 'Asam Urat (Gout)', penderita: 'Endang Supriatna', dusun: 'Dusun II', jumlah: 29, jenis: 'Tidak Menular', status: 'Sembuh', ket: 'Penumpukan kristal asam urat sendi' },
+      { nama: 'Dermatitis / Infeksi Kulit', penderita: 'Lina Marlina', dusun: 'Dusun II', jumlah: 26, jenis: 'Menular', status: 'Sembuh', ket: 'Radang dan infeksi permukaan kulit' }
+    ];
+
+    let penyakit;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      penyakit = saved ? JSON.parse(saved) : [...dataAwal];
+      if (!Array.isArray(penyakit)) penyakit = [...dataAwal];
+    } catch {
+      penyakit = [...dataAwal];
+    }
+
+    let kategoriAktif = 'Total';
+    let donutChart = null;
+    let dusunChart = null;
+    let toastTimer = null;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(penyakit));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+    }
+
+    function escapeHTML(val) {
+      return String(val ?? '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
+    function getTotalKasus() {
+      return penyakit.reduce((sum, item) => sum + Number(item.jumlah || 0), 0);
+    }
+
+    function getPenyakitTerbanyak() {
+      if (!penyakit.length) return null;
+      return [...penyakit].sort((a, b) => Number(b.jumlah) - Number(a.jumlah))[0];
+    }
+
+    function getDataByKategori(kategori) {
+      if (kategori === 'Terbanyak') {
+        const top = getPenyakitTerbanyak();
+        if (!top) return [];
+        return penyakit.filter(d => d.nama.toLowerCase() === top.nama.toLowerCase());
+      }
+      if (kategori === 'Aktif') {
+        return penyakit.filter(d => d.status === 'Aktif');
+      }
+      if (kategori === 'Menular') {
+        return penyakit.filter(d => d.jenis === 'Menular');
+      }
+      return penyakit;
+    }
+
+    function getFilteredData() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const base = getDataByKategori(kategoriAktif);
+      return base.filter(item =>
+        item.nama.toLowerCase().includes(q) ||
+        item.penderita.toLowerCase().includes(q) ||
+        item.ket.toLowerCase().includes(q) ||
+        item.dusun.toLowerCase().includes(q)
+      );
+    }
+
+    function updateStatsAndCharts() {
+      const totalKasus = getTotalKasus();
+      const top = getPenyakitTerbanyak();
+      const aktifKasus = penyakit.filter(d => d.status === 'Aktif').reduce((s, d) => s + Number(d.jumlah || 0), 0);
+      const menularKasus = penyakit.filter(d => d.jenis === 'Menular').reduce((s, d) => s + Number(d.jumlah || 0), 0);
+
+      document.getElementById('statTotal').textContent = totalKasus.toLocaleString('id-ID');
+      document.getElementById('statTerbanyak').textContent = top ? top.nama : '-';
+      document.getElementById('statTerbanyakSub').innerHTML = top && totalKasus
+        ? `<b>${((Number(top.jumlah) / totalKasus) * 100).toFixed(1)}%</b> dari total kasus (${Number(top.jumlah).toLocaleString('id-ID')})`
+        : 'Klik untuk buka database';
+      document.getElementById('statAktif').textContent = aktifKasus.toLocaleString('id-ID');
+      document.getElementById('statMenular').textContent = menularKasus.toLocaleString('id-ID');
+      document.getElementById('donutTotal').textContent = totalKasus.toLocaleString('id-ID');
+
+      const sorted = [...penyakit].sort((a, b) => Number(b.jumlah) - Number(a.jumlah));
+      const top3 = sorted.slice(0, 3);
+      const sisa = sorted.slice(3).reduce((s, d) => s + Number(d.jumlah || 0), 0);
+
+      const labels = [...top3.map(d => d.nama), 'Lainnya'];
+      const values = [...top3.map(d => Number(d.jumlah || 0)), sisa];
+      const colors = ['#059669', '#2563eb', '#f97316', '#9333ea'];
+
+      if (donutChart) {
+        donutChart.data.labels = labels;
+        donutChart.data.datasets[0].data = values;
+        donutChart.update();
+      }
+
+      const legendEl = document.getElementById('donutLegend');
+      legendEl.innerHTML = labels.map((lbl, i) => {
+        const pct = totalKasus ? ((values[i] / totalKasus) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="legend-item">
+            <div class="dot" style="background:${colors[i]};"></div>
+            <div><strong>${escapeHTML(lbl)}</strong><br>${pct}%</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function pilihKategori(kategori) {
+      kategoriAktif = kategori;
+      document.getElementById('kategoriFilter').value = kategori;
+      document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('selected'));
+
+      const mapCard = {
+        'Total': 'cardTotal',
+        'Terbanyak': 'cardTerbanyak',
+        'Aktif': 'cardAktif',
+        'Menular': 'cardMenular'
+      };
+      document.getElementById(mapCard[kategori]).classList.add('selected');
+
+      const top = getPenyakitTerbanyak();
+      const mapJudul = {
+        'Total': 'Data Penyakit Terbaru (Total Kasus)',
+        'Terbanyak': `Data Penyakit Terbanyak (${top ? top.nama : '-'})`,
+        'Aktif': 'Database Penderita Aktif',
+        'Menular': 'Database Penyakit Menular'
+      };
+      document.getElementById('judulTabel').textContent = mapJudul[kategori];
+
+      renderTable();
+      document.getElementById('tablePanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function syncKategoriFromSelect() {
+      pilihKategori(document.getElementById('kategoriFilter').value);
+    }
+
+    function renderTable() {
+      const body = document.getElementById('tableBody');
+      const filtered = getFilteredData();
+      const totalKasus = getTotalKasus();
+      body.innerHTML = '';
+
+      if (!filtered.length) {
+        body.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:22px;color:#64748b;">Tidak ada data penyakit yang sesuai.</td></tr>`;
+      } else {
+        filtered.forEach((item, idx) => {
+          const realIdx = penyakit.indexOf(item);
+          const pct = totalKasus ? ((Number(item.jumlah || 0) / totalKasus) * 100).toFixed(1) : '0.0';
+          const jenisBadge = item.jenis === 'Menular' ? 'badge-menular' : 'badge-nonmenular';
+          const statusBadge = item.status === 'Aktif' ? 'badge-aktif' : 'badge-sembuh';
+
+          body.innerHTML += `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${escapeHTML(item.nama)}</strong></td>
+              <td>${escapeHTML(item.penderita)}</td>
+              <td>${escapeHTML(item.dusun)}</td>
+              <td>${Number(item.jumlah).toLocaleString('id-ID')}</td>
+              <td>${pct}%</td>
+              <td><span class="${jenisBadge}">${escapeHTML(item.jenis)}</span></td>
+              <td><span class="${statusBadge}">${escapeHTML(item.status)}</span></td>
+              <td>${escapeHTML(item.ket)}</td>
+              <td>
+                <button type="button" class="btn-act btn-detail" onclick="lihatDetail(${realIdx})"><i class="fa-solid fa-eye"></i> Detail</button>
+                <button type="button" class="btn-act btn-edit" onclick="openModal(${realIdx})"><i class="fa-solid fa-pen"></i> Edit</button>
+                <button type="button" class="btn-act btn-del" onclick="hapusData(${realIdx})"><i class="fa-solid fa-trash"></i> Hapus</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      const baseCount = getDataByKategori(kategoriAktif).length;
+      document.getElementById('infoJumlahData').textContent =
+        `Menampilkan ${filtered.length} dari ${baseCount} data (${kategoriAktif})`;
+      updateStatsAndCharts();
+    }
+
+    function openModal(index = -1) {
+      document.getElementById('addForm').reset();
+      document.getElementById('editIndex').value = index;
+      document.getElementById('modalTitle').textContent =
+        index === -1 ? 'Tambah Data Penyakit' : 'Edit Data Penyakit';
+
+      if (index !== -1 && penyakit[index]) {
+        const d = penyakit[index];
+        document.getElementById('nama').value = d.nama;
+        document.getElementById('penderita').value = d.penderita;
+        document.getElementById('dusun').value = d.dusun || 'Dusun I';
+        document.getElementById('jumlah').value = d.jumlah;
+        document.getElementById('jenis').value = d.jenis || 'Menular';
+        document.getElementById('status').value = d.status || 'Aktif';
+        document.getElementById('ket').value = d.ket;
+      }
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('addModal').style.display = 'none';
+    }
+
+    document.getElementById('addForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const index = Number(document.getElementById('editIndex').value);
+      const payload = {
+        nama: document.getElementById('nama').value.trim(),
+        penderita: document.getElementById('penderita').value.trim(),
+        dusun: document.getElementById('dusun').value,
+        jumlah: Number(document.getElementById('jumlah').value),
+        jenis: document.getElementById('jenis').value,
+        status: document.getElementById('status').value,
+        ket: document.getElementById('ket').value.trim()
+      };
+
+      if (index === -1) {
+        penyakit.push(payload);
+        showToast('Data penyakit berhasil ditambahkan.');
+      } else {
+        penyakit[index] = payload;
+        showToast('Data penyakit berhasil diperbarui.');
+      }
+
+      saveData();
+      closeModal();
+      renderTable();
+    });
+
+    function lihatDetail(index) {
+      const d = penyakit[index];
+      if (!d) return;
+      const totalKasus = getTotalKasus();
+      const pct = totalKasus ? ((Number(d.jumlah || 0) / totalKasus) * 100).toFixed(1) : '0.0';
+      document.getElementById('detailContent').innerHTML = `
+        <div class="detail-line"><strong>Nama Penyakit</strong>${escapeHTML(d.nama)}</div>
+        <div class="detail-line"><strong>Nama Penderita</strong>${escapeHTML(d.penderita)}</div>
+        <div class="detail-line"><strong>Dusun</strong>${escapeHTML(d.dusun)}</div>
+        <div class="detail-line"><strong>Jumlah Kasus</strong>${Number(d.jumlah).toLocaleString('id-ID')} (${pct}%)</div>
+        <div class="detail-line"><strong>Jenis Penyakit</strong>${escapeHTML(d.jenis)}</div>
+        <div class="detail-line"><strong>Status</strong>${escapeHTML(d.status)}</div>
+        <div class="detail-line"><strong>Keterangan</strong>${escapeHTML(d.ket)}</div>
+      `;
+      document.getElementById('detailModal').style.display = 'flex';
+    }
+
+    function closeDetail() {
+      document.getElementById('detailModal').style.display = 'none';
+    }
+
+    function hapusData(index) {
+      const d = penyakit[index];
+      if (!d) return;
+      if (confirm(`Hapus data penyakit ${d.nama} (${d.penderita})?`)) {
+        penyakit.splice(index, 1);
+        saveData();
+        renderTable();
+        showToast('Data penyakit berhasil dihapus.');
+      }
+    }
+
+    function cetakPDF(kategori = 'Total') {
+      const sumber = getDataByKategori(kategori);
+      const totalKasus = getTotalKasus();
+      const area = document.getElementById('printReport');
+      const tanggal = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const labelMap = {
+        'Total': 'TOTAL KASUS PENYAKIT',
+        'Terbanyak': 'PENYAKIT TERBANYAK',
+        'Aktif': 'PENDERITA AKTIF',
+        'Menular': 'PENYAKIT MENULAR'
+      };
+
+      area.innerHTML = `
+        <h2>LAPORAN ${labelMap[kategori] || 'DATA PENYAKIT'} - SIP-KESMAS</h2>
+        <p>Kategori: ${escapeHTML(labelMap[kategori] || kategori)} | Dicetak: ${escapeHTML(tanggal)} | Jumlah Baris: ${sumber.length}</p>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Penyakit</th>
+              <th>Nama Penderita</th>
+              <th>Dusun</th>
+              <th>Jumlah Kasus</th>
+              <th>Persentase</th>
+              <th>Jenis</th>
+              <th>Status</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sumber.length ? sumber.map((item, i) => {
+              const pct = totalKasus ? ((Number(item.jumlah || 0) / totalKasus) * 100).toFixed(1) : '0.0';
+              return `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td>${escapeHTML(item.nama)}</td>
+                  <td>${escapeHTML(item.penderita)}</td>
+                  <td>${escapeHTML(item.dusun)}</td>
+                  <td>${Number(item.jumlah).toLocaleString('id-ID')}</td>
+                  <td>${pct}%</td>
+                  <td>${escapeHTML(item.jenis)}</td>
+                  <td>${escapeHTML(item.status)}</td>
+                  <td>${escapeHTML(item.ket)}</td>
+                </tr>
+              `;
+            }).join('') : `<tr><td colspan="9" style="text-align:center">Tidak ada data untuk dicetak.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    // Grafik Garis Kasus Penyakit
+    new Chart(document.getElementById('diseaseLineChart'), {
+      type: 'line',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'],
+        datasets: [
+          { label: 'ISPA', data: [260, 305, 330, 315, 295, 320, 335, 328, 310, 312, 335, 320], borderColor: '#059669', tension: 0.3, pointRadius: 3 },
+          { label: 'Diare', data: [135, 165, 168, 155, 180, 192, 205, 204, 192, 202, 185, 172], borderColor: '#2563eb', tension: 0.3, pointRadius: 3 },
+          { label: 'Demam Berdarah (DBD)', data: [85, 108, 106, 95, 118, 125, 132, 128, 115, 112, 122, 102], borderColor: '#f97316', tension: 0.3, pointRadius: 3 },
+          { label: 'Hipertensi', data: [65, 85, 82, 72, 86, 88, 98, 96, 88, 92, 85, 75], borderColor: '#9333ea', tension: 0.3, pointRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } } },
+        scales: { y: { beginAtZero: true, max: 400, ticks: { stepSize: 100 } } }
+      }
+    });
+
+    // Grafik Donat Persentase Penyakit
+    donutChart = new Chart(document.getElementById('diseaseDonutChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['ISPA', 'Diare', 'DBD', 'Lainnya'],
+        datasets: [{
+          data: [407, 254, 176, 412],
+          backgroundColor: ['#059669', '#2563eb', '#f97316', '#9333ea'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: { cutout: '68%', plugins: { legend: { display: false } } }
+    });
+
+    // Grafik Batang Dusun
+    const dusunData = {
+      1: [312, 278, 201, 134],
+      2: [240, 210, 165, 118]
+    };
+
+    dusunChart = new Chart(document.getElementById('dusunDiseaseChart'), {
+      type: 'bar',
+      data: {
+        labels: ['ISPA', 'Diare', 'DBD', 'Lainnya'],
+        datasets: [{
+          data: dusunData[1],
+          backgroundColor: ['#059669', '#2563eb', '#f97316', '#9333ea'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, max: 350 } }
+      }
+    });
+
+    function switchDusun(no) {
+      document.getElementById('btnDusun1').classList.toggle('active', no === 1);
+      document.getElementById('btnDusun2').classList.toggle('active', no === 2);
+      dusunChart.data.datasets[0].data = dusunData[no];
+      dusunChart.update();
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
